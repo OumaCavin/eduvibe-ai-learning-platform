@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduVibe - AI-Powered Learning Universe</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav">
+            <div class="nav-brand">
+                <i class="fas fa-graduation-cap"></i>
+                <span>EduVibe</span>
+            </div>
+            <div class="nav-links">
+                <a href="#features">Features</a>
+                <a href="#demo">Demo</a>
+                <a href="#about">About</a>
+                <button class="cta-button">Get Started</button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1>Transform Any Content Into<br><span class="gradient-text">AI-Powered Learning</span></h1>
+                <p>Upload any educational material - text, images, videos, or documents - and watch EduVibe transform it into personalized, interactive learning experiences using Gemini 3 Pro's advanced AI capabilities.</p>
+                <div class="hero-actions">
+                    <button class="primary-button" onclick="startLearning()">
+                        <i class="fas fa-rocket"></i>
+                        Start Learning Journey
+                    </button>
+                    <button class="secondary-button" onclick="showDemo()">
+                        <i class="fas fa-play"></i>
+                        Watch Demo
+                    </button>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="floating-card card-1">
+                    <i class="fas fa-file-text"></i>
+                    <span>Upload Content</span>
+                </div>
+                <div class="floating-card card-2">
+                    <i class="fas fa-brain"></i>
+                    <span>AI Analysis</span>
+                </div>
+                <div class="floating-card card-3">
+                    <i class="fas fa-magic"></i>
+                    <span>Transform</span>
+                </div>
+                <div class="floating-card card-4">
+                    <i class="fas fa-star"></i>
+                    <span>Learn Better</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Upload Section -->
+    <section class="upload-section" id="upload">
+        <div class="container">
+            <h2>Upload Your Educational Content</h2>
+            <p>Support for PDF, images, videos, audio files, and text documents</p>
+            
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-content">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3>Drop your files here or click to browse</h3>
+                    <p>Maximum file size: 50MB | Supported formats: PDF, JPG, PNG, MP4, MP3, TXT, DOCX</p>
+                    <input type="file" id="fileInput" multiple accept=".pdf,.jpg,.jpeg,.png,.mp4,.mp3,.txt,.docx">
+                    <button class="upload-button" onclick="document.getElementById('fileInput').click()">
+                        <i class="fas fa-folder-open"></i>
+                        Choose Files
+                    </button>
+                </div>
+            </div>
+
+            <!-- Processing Status -->
+            <div class="processing-status" id="processingStatus" style="display: none;">
+                <div class="status-card">
+                    <div class="spinner"></div>
+                    <h3>AI is analyzing your content...</h3>
+                    <p>Using Gemini 3 Pro to understand and transform your materials</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Learning Style Detection -->
+            <div class="learning-style-detection" id="learningStyle" style="display: none;">
+                <h3>Detecting Your Learning Style...</h3>
+                <div class="style-indicators">
+                    <div class="style-item">
+                        <i class="fas fa-eye"></i>
+                        <span>Visual Learning</span>
+                        <div class="style-bar"><div class="style-fill" style="width: 85%"></div></div>
+                    </div>
+                    <div class="style-item">
+                        <i class="fas fa-ear-listen"></i>
+                        <span>Auditory Learning</span>
+                        <div class="style-bar"><div class="style-fill" style="width: 60%"></div></div>
+                    </div>
+                    <div class="style-item">
+                        <i class="fas fa-hands"></i>
+                        <span>Kinesthetic Learning</span>
+                        <div class="style-bar"><div class="style-fill" style="width: 45%"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="container">
+            <h2>Powered by Gemini 3 Pro</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3>Multimodal Understanding</h3>
+                    <p>Process text, images, videos, and audio simultaneously to create comprehensive learning experiences.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-magic"></i>
+                    </div>
+                    <h3>Dynamic Content Generation</h3>
+                    <p>Generate interactive quizzes, visual summaries, and personalized learning paths automatically.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <h3>Adaptive Learning Styles</h3>
+                    <p>AI detects your learning preferences and adapts content presentation for maximum retention.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-network-wired"></i>
+                    </div>
+                    <h3>Agentic Workflows</h3>
+                    <p>Advanced AI workflows that handle complex content transformation tasks autonomously.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Real-time Analytics</h3>
+                    <p>Track your learning progress with detailed analytics and performance insights.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3>Cross-platform Access</h3>
+                    <p>Seamless experience across desktop, tablet, and mobile devices.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Preview Section -->
+    <section class="demo-preview" id="demo">
+        <div class="container">
+            <h2>See EduVibe in Action</h2>
+            <div class="demo-content">
+                <div class="demo-visual">
+                    <div class="demo-screen">
+                        <div class="demo-header">
+                            <div class="demo-tabs">
+                                <div class="demo-tab active">Original Content</div>
+                                <div class="demo-tab">AI Transformed</div>
+                                <div class="demo-tab">Interactive Quiz</div>
+                            </div>
+                        </div>
+                        <div class="demo-body">
+                            <div class="demo-content-area">
+                                <div class="original-content">
+                                    <h4>Research Paper: "Machine Learning in Education"</h4>
+                                    <p>Traditional static academic paper...</p>
+                                </div>
+                                <div class="transformed-content" style="display: none;">
+                                    <h4>🎯 Interactive Learning Module</h4>
+                                    <div class="interactive-elements">
+                                        <div class="concept-card">
+                                            <i class="fas fa-lightbulb"></i>
+                                            <span>Key Concept: Supervised Learning</span>
+                                        </div>
+                                        <div class="quiz-item">
+                                            <p>What is the main advantage of supervised learning?</p>
+                                            <button class="quiz-option">A) No training data needed</button>
+                                            <button class="quiz-option correct">B) Clear input-output mapping</button>
+                                            <button class="quiz-option">C) Works without algorithms</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="demo-description">
+                    <h3>From Static to Dynamic</h3>
+                    <p>Watch as EduVibe transforms a traditional research paper into an engaging, interactive learning experience with AI-generated quizzes, visual summaries, and personalized content adaptation.</p>
+                    <div class="demo-stats">
+                        <div class="stat">
+                            <span class="stat-number">85%</span>
+                            <span class="stat-label">Faster Comprehension</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">3x</span>
+                            <span class="stat-label">Better Retention</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">90%</span>
+                            <span class="stat-label">User Satisfaction</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-content">
+                <h2>Ready to Transform Your Learning?</h2>
+                <p>Join the future of education with AI-powered personalized learning experiences.</p>
+                <div class="cta-buttons">
+                    <button class="primary-button large" onclick="startLearning()">
+                        <i class="fas fa-rocket"></i>
+                        Start Your Journey
+                    </button>
+                    <button class="secondary-button large" onclick="showFeatures()">
+                        <i class="fas fa-info-circle"></i>
+                        Learn More
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <div class="nav-brand">
+                        <i class="fas fa-graduation-cap"></i>
+                        <span>EduVibe</span>
+                    </div>
+                    <p>AI-Powered Learning Universe</p>
+                </div>
+                <div class="footer-links">
+                    <div class="footer-section">
+                        <h4>Product</h4>
+                        <a href="#features">Features</a>
+                        <a href="#demo">Demo</a>
+                        <a href="#pricing">Pricing</a>
+                    </div>
+                    <div class="footer-section">
+                        <h4>Company</h4>
+                        <a href="#about">About</a>
+                        <a href="#contact">Contact</a>
+                        <a href="#careers">Careers</a>
+                    </div>
+                    <div class="footer-section">
+                        <h4>Resources</h4>
+                        <a href="#docs">Documentation</a>
+                        <a href="#api">API</a>
+                        <a href="#support">Support</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 EduVibe. Built with ❤️ using Google Gemini 3 Pro.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="scripts/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "name": "eduvibe-ai-learning-platform",
+  "version": "1.0.0",
+  "description": "AI-Powered Multimodal Learning Universe using Google Gemini 3 Pro",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve .",
+    "dev": "npx live-server .",
+    "build": "echo 'Static site - no build required'",
+    "test": "echo 'Tests not implemented yet'"
+  },
+  "keywords": [
+    "ai",
+    "learning",
+    "education",
+    "gemini-3",
+    "multimodal",
+    "adaptive-learning",
+    "interactive"
+  ],
+  "author": "OumaCavin",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/OumaCavin/eduvibe-ai-learning-platform.git"
+  },
+  "homepage": "https://github.com/OumaCavin/eduvibe-ai-learning-platform",
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "devDependencies": {
+    "live-server": "^1.2.2",
+    "serve": "^14.2.1"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.21.0"
+  }
+}
