@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduVibe Demo - Interactive Learning Experience</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: #1a1a1a;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .demo-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .demo-header {
+            text-align: center;
+            color: white;
+            margin-bottom: 3rem;
+        }
+
+        .demo-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .demo-content {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .learning-path {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .path-card {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            padding: 2rem;
+            border-radius: 16px;
+            transition: transform 0.3s ease;
+        }
+
+        .path-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .path-card h3 {
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .path-card p {
+            opacity: 0.9;
+            margin-bottom: 1.5rem;
+        }
+
+        .path-card button {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .path-card button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .interactive-elements {
+            margin-bottom: 3rem;
+        }
+
+        .element-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .element-tab {
+            padding: 1rem 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: #6b7280;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .element-tab.active {
+            color: #4f46e5;
+            border-bottom-color: #4f46e5;
+        }
+
+        .element-content {
+            display: none;
+        }
+
+        .element-content.active {
+            display: block;
+        }
+
+        .concept-map {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .concept-nodes {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .concept-node {
+            background: white;
+            border: 2px solid #4f46e5;
+            border-radius: 12px;
+            padding: 1rem;
+            min-width: 150px;
+            text-align: center;
+            position: relative;
+        }
+
+        .concept-node::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            right: -20px;
+            width: 20px;
+            height: 2px;
+            background: #4f46e5;
+        }
+
+        .concept-node:last-child::after {
+            display: none;
+        }
+
+        .quiz-container {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 2rem;
+        }
+
+        .quiz-question {
+            margin-bottom: 2rem;
+        }
+
+        .quiz-question h4 {
+            margin-bottom: 1rem;
+            color: #374151;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .quiz-option {
+            background: white;
+            border: 2px solid #e5e7eb;
+            padding: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quiz-option:hover {
+            border-color: #4f46e5;
+        }
+
+        .quiz-option.selected {
+            border-color: #4f46e5;
+            background: #eef2ff;
+        }
+
+        .quiz-option.correct {
+            border-color: #16a34a;
+            background: #dcfce7;
+        }
+
+        .quiz-option.incorrect {
+            border-color: #dc2626;
+            background: #fef2f2;
+        }
+
+        .visual-summary {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 2rem;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 4px solid #4f46e5;
+        }
+
+        .summary-card h4 {
+            color: #4f46e5;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-tracker {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+            background: #f9fafb;
+            border-radius: 8px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #4f46e5;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .demo-controls {
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .demo-button {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 0 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .demo-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .demo-container {
+                padding: 10px;
+            }
+
+            .demo-header h1 {
+                font-size: 2rem;
+            }
+
+            .concept-nodes {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .concept-node::after {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <div class="demo-header">
+            <h1>🎓 EduVibe Interactive Learning Demo</h1>
+            <p>Experience AI-powered personalized learning with Gemini 3 Pro</p>
+        </div>
+
+        <div class="demo-content">
+            <h2>Personalized Learning Path</h2>
+            <p>Based on AI analysis, we've created a customized learning experience for you</p>
+            
+            <div class="learning-path">
+                <div class="path-card">
+                    <h3>📚 Foundation Concepts</h3>
+                    <p>Start with core machine learning principles and terminology</p>
+                    <button onclick="startSection('foundation')">Start Learning</button>
+                </div>
+                <div class="path-card">
+                    <h3>🔬 Interactive Experiments</h3>
+                    <p>Hands-on activities and visual demonstrations</p>
+                    <button onclick="startSection('experiments')">Explore Now</button>
+                </div>
+                <div class="path-card">
+                    <h3>📊 Real-world Applications</h3>
+                    <p>See how ML concepts apply in industry and research</p>
+                    <button onclick="startSection('applications')">View Cases</button>
+                </div>
+            </div>
+
+            <div class="demo-controls">
+                <button class="demo-button" onclick="simulateLearningProgress()">
+                    <i class="fas fa-play"></i> Simulate Learning Progress
+                </button>
+                <button class="demo-button" onclick="resetDemo()">
+                    <i class="fas fa-refresh"></i> Reset Demo
+                </button>
+            </div>
+        </div>
+
+        <div class="demo-content">
+            <h2>Interactive Learning Elements</h2>
+            
+            <div class="element-tabs">
+                <button class="element-tab active" onclick="showElement('concept-map')">Concept Map</button>
+                <button class="element-tab" onclick="showElement('quiz')">Interactive Quiz</button>
+                <button class="element-tab" onclick="showElement('visual-summary')">Visual Summary</button>
+                <button class="element-tab" onclick="showElement('progress')">Progress Tracker</button>
+            </div>
+
+            <div class="interactive-elements">
+                <div class="element-content active" id="concept-map">
+                    <div class="concept-map">
+                        <h3>Machine Learning Concept Map</h3>
+                        <div class="concept-nodes">
+                            <div class="concept-node">
+                                <strong>Data</strong>
+                                <p>Raw information</p>
+                            </div>
+                            <div class="concept-node">
+                                <strong>Algorithm</strong>
+                                <p>Learning method</p>
+                            </div>
+                            <div class="concept-node">
+                                <strong>Model</strong>
+                                <p>Trained system</p>
+                            </div>
+                            <div class="concept-node">
+                                <strong>Prediction</strong>
+                                <p>Output result</p>
+                            </div>
+                        </div>
+                        <p><em>Click on each concept to explore deeper connections</em></p>
+                    </div>
+                </div>
+
+                <div class="element-content" id="quiz">
+                    <div class="quiz-container">
+                        <h3>Test Your Knowledge</h3>
+                        <div class="quiz-question">
+                            <h4>What is the main purpose of supervised learning?</h4>
+                            <div class="quiz-options">
+                                <div class="quiz-option" onclick="selectOption(this, false)">
+                                    A) To find hidden patterns in data without labels
+                                </div>
+                                <div class="quiz-option" onclick="selectOption(this, true)">
+                                    B) To learn from labeled examples and make predictions
+                                </div>
+                                <div class="quiz-option" onclick="selectOption(this, false)">
+                                    C) To group similar data points together
+                                </div>
+                                <div class="quiz-option" onclick="selectOption(this, false)">
+                                    D) To reduce the dimensionality of data
+                                </div>
+                            </div>
+                            <div id="quiz-explanation" style="display: none; margin-top: 1rem; padding: 1rem; background: #eef2ff; border-radius: 8px;">
+                                <strong>Explanation:</strong> Supervised learning uses labeled training data to learn a mapping from inputs to outputs, enabling the model to make predictions on new, unseen data.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="element-content" id="visual-summary">
+                    <div class="visual-summary">
+                        <h3>Key Learning Points</h3>
+                        <div class="summary-grid">
+                            <div class="summary-card">
+                                <h4>🎯 Core Concepts</h4>
+                                <ul>
+                                    <li>Supervised vs Unsupervised Learning</li>
+                                    <li>Training, Validation, Test Sets</li>
+                                    <li>Overfitting and Generalization</li>
+                                </ul>
+                            </div>
+                            <div class="summary-card">
+                                <h4>⚡ Important Algorithms</h4>
+                                <ul>
+                                    <li>Linear Regression</li>
+                                    <li>Decision Trees</li>
+                                    <li>Neural Networks</li>
+                                </ul>
+                            </div>
+                            <div class="summary-card">
+                                <h4>📈 Evaluation Metrics</h4>
+                                <ul>
+                                    <li>Accuracy and Precision</li>
+                                    <li>Recall and F1-Score</li>
+                                    <li>Cross-validation</li>
+                                </ul>
+                            </div>
+                            <div class="summary-card">
+                                <h4>🚀 Real Applications</h4>
+                                <ul>
+                                    <li>Image Recognition</li>
+                                    <li>Natural Language Processing</li>
+                                    <li>Recommendation Systems</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="element-content" id="progress">
+                    <div class="progress-tracker">
+                        <h3>Your Learning Progress</h3>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="progress-stats">
+                            <div class="stat-item">
+                                <div class="stat-number" id="lessonsCompleted">0</div>
+                                <div class="stat-label">Lessons Completed</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number" id="quizScore">0%</div>
+                                <div class="stat-label">Quiz Average</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number" id="timeSpent">0</div>
+                                <div class="stat-label">Minutes Studied</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number" id="streakDays">0</div>
+                                <div class="stat-label">Day Streak</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Demo functionality
+        let currentProgress = 0;
+        let quizAnswered = false;
+
+        function startSection(section) {
+            alert(`Starting ${section} section! In the full application, this would load personalized content.`);
+        }
+
+        function showElement(elementId) {
+            // Hide all elements
+            document.querySelectorAll('.element-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.element-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected element
+            document.getElementById(elementId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function selectOption(element, isCorrect) {
+            if (quizAnswered) return;
+            
+            // Remove previous selections
+            document.querySelectorAll('.quiz-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Mark selection
+            element.classList.add('selected');
+            
+            // Show result
+            setTimeout(() => {
+                if (isCorrect) {
+                    element.classList.add('correct');
+                    showNotification('Correct! 🎉', 'success');
+                } else {
+                    element.classList.add('incorrect');
+                    showNotification('Not quite right. Try again!', 'error');
+                }
+                
+                // Show explanation
+                document.getElementById('quiz-explanation').style.display = 'block';
+                quizAnswered = true;
+                
+                // Update progress
+                updateProgress(25);
+            }, 500);
+        }
+
+        function simulateLearningProgress() {
+            const lessons = [15, 23, 31, 45, 52, 68, 75];
+            const scores = [85, 92, 78, 89, 94, 87, 91];
+            const times = [25, 32, 18, 41, 29, 35, 22];
+            const streaks = [1, 2, 3, 4, 5, 6, 7];
+            
+            let index = 0;
+            const interval = setInterval(() => {
+                if (index >= lessons.length) {
+                    clearInterval(interval);
+                    return;
+                }
+                
+                document.getElementById('lessonsCompleted').textContent = lessons[index];
+                document.getElementById('quizScore').textContent = scores[index] + '%';
+                document.getElementById('timeSpent').textContent = times[index];
+                document.getElementById('streakDays').textContent = streaks[index];
+                
+                const progress = ((index + 1) / lessons.length) * 100;
+                document.getElementById('progressFill').style.width = progress + '%';
+                
+                index++;
+            }, 1000);
+        }
+
+        function updateProgress(increment) {
+            currentProgress = Math.min(100, currentProgress + increment);
+            document.getElementById('progressFill').style.width = currentProgress + '%';
+        }
+
+        function resetDemo() {
+            currentProgress = 0;
+            quizAnswered = false;
+            
+            document.getElementById('progressFill').style.width = '0%';
+            document.getElementById('lessonsCompleted').textContent = '0';
+            document.getElementById('quizScore').textContent = '0%';
+            document.getElementById('timeSpent').textContent = '0';
+            document.getElementById('streakDays').textContent = '0';
+            
+            // Reset quiz
+            document.querySelectorAll('.quiz-option').forEach(opt => {
+                opt.classList.remove('selected', 'correct', 'incorrect');
+            });
+            document.getElementById('quiz-explanation').style.display = 'none';
+            
+            showNotification('Demo reset!', 'info');
+        }
+
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : '#3b82f6'};
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 8px;
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+                z-index: 1000;
+                transform: translateX(100%);
+                transition: transform 0.3s ease;
+            `;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // Initialize demo
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🎓 EduVibe Demo Initialized');
+            showNotification('Welcome to EduVibe Demo!', 'info');
+        });
+    </script>
+</body>
+</html>

@@ -1,9 +1,11 @@
 // EduVibe - AI-Powered Learning Platform
-// Main JavaScript functionality
+// Main JavaScript functionality with Gemini 3 Pro Integration
 
 // Global variables
 let uploadedFiles = [];
 let currentProcessingStep = 0;
+let geminiAPI = null;
+let currentAnalysis = null;
 let processingSteps = [
     "Analyzing content structure...",
     "Understanding context and themes...",
@@ -22,6 +24,9 @@ document.addEventListener('DOMContentLoaded', function() {
 function initializeApp() {
     console.log('🎓 EduVibe AI Learning Platform Initialized');
     
+    // Initialize Gemini 3 Pro API (in demo mode if no API key)
+    initializeGeminiAPI();
+    
     // Set up file upload area
     const uploadArea = document.getElementById('uploadArea');
     const fileInput = document.getElementById('fileInput');
@@ -37,6 +42,26 @@ function initializeApp() {
     
     // Demo tab functionality
     setupDemoTabs();
+    
+    // Load demo if URL has demo parameter
+    if (window.location.search.includes('demo=true')) {
+        setTimeout(() => {
+            window.location.href = 'demo.html';
+        }, 2000);
+    }
+}
+
+function initializeGeminiAPI() {
+    // Check for API key in environment or use demo mode
+    const apiKey = localStorage.getItem('gemini_api_key') || 'demo_key';
+    
+    if (typeof Gemini3ProIntegration !== 'undefined') {
+        geminiAPI = new Gemini3ProIntegration(apiKey);
+        console.log('✅ Gemini 3 Pro API Initialized');
+    } else {
+        console.warn('⚠️ Gemini 3 Pro API not loaded, using demo mode');
+        geminiAPI = null;
+    }
 }
 
 function setupEventListeners() {
@@ -216,31 +241,133 @@ function showLearningStyleDetection() {
     }, 3000);
 }
 
-function showProcessingResults() {
-    // This would integrate with actual Gemini 3 Pro API
-    // For demo purposes, we'll show mock results
-    
-    const results = {
-        contentType: 'Educational Document',
-        learningStyle: 'Visual Learner',
-        keyTopics: ['Machine Learning', 'Neural Networks', 'Data Science'],
-        suggestedActivities: [
-            'Interactive Concept Maps',
-            'Visual Explanations',
-            'Practice Quizzes',
-            'Audio Summaries'
-        ],
+async function showProcessingResults() {
+    try {
+        let results;
+        
+        if (geminiAPI && uploadedFiles.length > 0) {
+            // Use actual Gemini 3 Pro API
+            showNotification('Using Gemini 3 Pro for analysis...', 'info');
+            const analyses = await geminiAPI.analyzeContent(uploadedFiles);
+            
+            // Combine analyses into a single result
+            results = combineAnalyses(analyses);
+            currentAnalysis = results;
+            
+        } else {
+            // Demo mode with mock results
+            results = {
+                contentType: 'Educational Document',
+                learningStyle: 'Visual Learner',
+                keyTopics: ['Machine Learning', 'Neural Networks', 'Data Science'],
+                suggestedActivities: [
+                    'Interactive Concept Maps',
+                    'Visual Explanations', 
+                    'Practice Quizzes',
+                    'Audio Summaries'
+                ],
+                progressTracking: true,
+                adaptiveDifficulty: true,
+                contentSummary: 'Comprehensive overview of machine learning fundamentals and applications',
+                difficultyLevel: 'intermediate',
+                estimatedReadingTime: 25,
+                assessmentQuestions: [
+                    {
+                        question: 'What is the main difference between supervised and unsupervised learning?',
+                        options: [
+                            'Supervised learning uses labeled data, unsupervised does not',
+                            'Supervised learning is faster than unsupervised',
+                            'Supervised learning is more accurate',
+                            'There is no difference'
+                        ],
+                        correctAnswer: 'Supervised learning uses labeled data, unsupervised does not'
+                    }
+                ]
+            };
+        }
+        
+        console.log('📊 Processing Results:', results);
+        showNotification('AI analysis complete! Your personalized learning experience is ready.', 'success');
+        
+        // Show the learning interface
+        setTimeout(() => {
+            showLearningInterface(results);
+        }, 2000);
+        
+    } catch (error) {
+        console.error('Error in processing:', error);
+        showNotification('Analysis failed. Using demo mode.', 'error');
+        
+        // Fallback to demo results
+        const demoResults = {
+            contentType: 'Educational Document',
+            learningStyle: 'Visual Learner',
+            keyTopics: ['Demo Topic 1', 'Demo Topic 2', 'Demo Topic 3'],
+            suggestedActivities: ['Demo Activity 1', 'Demo Activity 2'],
+            progressTracking: true,
+            adaptiveDifficulty: true
+        };
+        
+        setTimeout(() => {
+            showLearningInterface(demoResults);
+        }, 2000);
+    }
+}
+
+function combineAnalyses(analyses) {
+    // Combine multiple file analyses into a unified result
+    const combined = {
+        contentType: 'Mixed Educational Content',
+        learningStyle: 'Mixed',
+        keyTopics: [],
+        suggestedActivities: [],
         progressTracking: true,
-        adaptiveDifficulty: true
+        adaptiveDifficulty: true,
+        contentSummary: '',
+        difficultyLevel: 'intermediate',
+        estimatedReadingTime: 0,
+        assessmentQuestions: []
     };
     
-    console.log('📊 Processing Results:', results);
-    showNotification('AI analysis complete! Your personalized learning experience is ready.', 'success');
+    analyses.forEach((analysis, index) => {
+        if (analysis.success && analysis.analysis) {
+            const data = analysis.analysis;
+            
+            // Combine key topics
+            if (data.keyTopics && data.keyTopics.length > 0) {
+                combined.keyTopics.push(...data.keyTopics);
+            }
+            
+            // Combine suggested activities
+            if (data.interactiveElements && data.interactiveElements.length > 0) {
+                combined.suggestedActivities.push(...data.interactiveElements);
+            }
+            
+            // Combine assessment questions
+            if (data.assessmentQuestions && data.assessmentQuestions.length > 0) {
+                combined.assessmentQuestions.push(...data.assessmentQuestions);
+            }
+            
+            // Update reading time
+            combined.estimatedReadingTime += data.estimatedReadingTime || 0;
+            
+            // Use the first non-empty content summary
+            if (!combined.contentSummary && data.contentSummary) {
+                combined.contentSummary = data.contentSummary;
+            }
+        }
+    });
     
-    // In a real implementation, this would redirect to the learning interface
-    setTimeout(() => {
-        showLearningInterface(results);
-    }, 2000);
+    // Remove duplicates and clean up
+    combined.keyTopics = [...new Set(combined.keyTopics)];
+    combined.suggestedActivities = [...new Set(combined.suggestedActivities)];
+    
+    // Default learning style if not determined
+    if (!combined.learningStyle || combined.learningStyle === 'Mixed') {
+        combined.learningStyle = 'Visual-Kinesthetic';
+    }
+    
+    return combined;
 }
 
 function showLearningInterface(results) {
