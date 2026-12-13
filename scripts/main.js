@@ -1,684 +1,960 @@
-// EduVibe - AI-Powered Learning Platform
-// Main JavaScript functionality with Gemini 3 Pro Integration
+// EduVibe - application controller
+// Author: Cavin Otieno (OumaCavin)
 
-// Global variables
-let uploadedFiles = [];
-let currentProcessingStep = 0;
-let geminiAPI = null;
-let currentAnalysis = null;
-let processingSteps = [
-    "Analyzing content structure...",
-    "Understanding context and themes...",
-    "Detecting learning patterns...",
-    "Generating interactive elements...",
-    "Creating personalized experience..."
-];
+(function () {
+    "use strict";
 
-// Initialize the application
-document.addEventListener('DOMContentLoaded', function() {
-    initializeApp();
-    setupEventListeners();
-    setupAnimations();
-});
+    const STORAGE_KEY = "eduvibe_api_key";
+    const STORAGE_MODEL = "eduvibe_model";
+    const STORAGE_PROGRESS = "eduvibe_progress";
 
-function initializeApp() {
-    console.log('🎓 EduVibe AI Learning Platform Initialized');
-    
-    // Initialize Gemini 3 Pro API (in demo mode if no API key)
-    initializeGeminiAPI();
-    
-    // Set up file upload area
-    const uploadArea = document.getElementById('uploadArea');
-    const fileInput = document.getElementById('fileInput');
-    
-    // Drag and drop functionality
-    uploadArea.addEventListener('dragover', handleDragOver);
-    uploadArea.addEventListener('dragleave', handleDragLeave);
-    uploadArea.addEventListener('drop', handleDrop);
-    uploadArea.addEventListener('click', () => fileInput.click());
-    
-    // File input change
-    fileInput.addEventListener('change', handleFileSelect);
-    
-    // Demo tab functionality
-    setupDemoTabs();
-    
-    // Load demo if URL has demo parameter
-    if (window.location.search.includes('demo=true')) {
-        setTimeout(() => {
-            window.location.href = 'demo.html';
-        }, 2000);
+    const MAX_FILES = 5;
+    const MAX_FILE_BYTES = 50 * 1024 * 1024;
+    const ALLOWED_EXTENSIONS = ["pdf", "docx", "txt", "md", "png", "jpg", "jpeg", "mp4", "mp3"];
+
+    const ANALYSIS_STEPS = [
+        "Checking your files",
+        "Preparing the request",
+        "Sending the material to Gemini",
+        "Reading the analysis",
+        "Building your lesson"
+    ];
+
+    const state = {
+        files: [],
+        analysis: null,
+        controller: null,
+        running: false,
+        lastFocus: null
+    };
+
+    const $ = function (selector, root) {
+        return (root || document).querySelector(selector);
+    };
+
+    const $$ = function (selector, root) {
+        return Array.prototype.slice.call((root || document).querySelectorAll(selector));
+    };
+
+    const SVG_NS = "http://www.w3.org/2000/svg";
+
+    function makeIcon(id, size) {
+        const svg = document.createElementNS(SVG_NS, "svg");
+        svg.setAttribute("class", "icon");
+        svg.setAttribute("width", size || 18);
+        svg.setAttribute("height", size || 18);
+        svg.setAttribute("aria-hidden", "true");
+        svg.setAttribute("focusable", "false");
+        const use = document.createElementNS(SVG_NS, "use");
+        use.setAttribute("href", "#" + id);
+        svg.appendChild(use);
+        return svg;
     }
-}
 
-function initializeGeminiAPI() {
-    // Check for API key in environment or use demo mode
-    const apiKey = localStorage.getItem('gemini_api_key') || 'demo_key';
-    
-    if (typeof Gemini3ProIntegration !== 'undefined') {
-        geminiAPI = new Gemini3ProIntegration(apiKey);
-        console.log('✅ Gemini 3 Pro API Initialized');
-    } else {
-        console.warn('⚠️ Gemini 3 Pro API not loaded, using demo mode');
-        geminiAPI = null;
+    function make(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) { node.className = className; }
+        if (text !== undefined && text !== null) { node.textContent = text; }
+        return node;
     }
-}
 
-function setupEventListeners() {
-    // Navigation smooth scrolling
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-            e.preventDefault();
-            const target = document.querySelector(this.getAttribute('href'));
-            if (target) {
-                target.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
-                });
+    function formatBytes(bytes) {
+        if (!bytes) { return "0 KB"; }
+        const units = ["B", "KB", "MB", "GB"];
+        const index = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+        const value = bytes / Math.pow(1024, index);
+        return (value >= 10 || index === 0 ? Math.round(value) : value.toFixed(1)) + " " + units[index];
+    }
+
+    function extensionOf(name) {
+        const parts = String(name || "").split(".");
+        return parts.length > 1 ? parts.pop().toLowerCase() : "";
+    }
+
+    /* ----------------------------------------------------------------- toast */
+    function toast(message, type) {
+        const region = $("#toastRegion");
+        if (!region) { return; }
+
+        const kind = type || "info";
+        const node = make("div", "toast toast-" + kind);
+        node.setAttribute("role", kind === "error" ? "alert" : "status");
+
+        node.appendChild(makeIcon(
+            kind === "success" ? "i-check" : kind === "error" ? "i-alert" : "i-info",
+            18
+        ));
+        node.appendChild(make("span", null, message));
+
+        const close = make("button", null, "Dismiss");
+        close.setAttribute("aria-label", "Dismiss notification");
+        close.addEventListener("click", function () { remove(); });
+        node.appendChild(close);
+
+        function remove() {
+            node.classList.add("leaving");
+            setTimeout(function () {
+                if (node.parentNode) { node.parentNode.removeChild(node); }
+            }, 250);
+        }
+
+        region.appendChild(node);
+        setTimeout(remove, kind === "error" ? 7000 : 4200);
+    }
+
+    /* ------------------------------------------------------------------ nav */
+    function setupNav() {
+        const toggle = $("#navToggle") || $("#nav-toggle");
+        const links = $("#nav-links");
+        if (!toggle || !links) { return; }
+
+        function setOpen(open) {
+            links.classList.toggle("open", open);
+            toggle.setAttribute("aria-expanded", open ? "true" : "false");
+            toggle.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+        }
+
+        toggle.addEventListener("click", function () {
+            setOpen(toggle.getAttribute("aria-expanded") !== "true");
+        });
+
+        links.addEventListener("click", function (event) {
+            if (event.target.closest("a")) { setOpen(false); }
+        });
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+                setOpen(false);
+                toggle.focus();
             }
         });
-    });
-}
 
-function setupAnimations() {
-    // Intersection Observer for animations
-    const observerOptions = {
-        threshold: 0.1,
-        rootMargin: '0px 0px -50px 0px'
-    };
-    
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.style.opacity = '1';
-                entry.target.style.transform = 'translateY(0)';
-            }
+        window.addEventListener("resize", function () {
+            if (window.innerWidth > 768) { setOpen(false); }
         });
-    }, observerOptions);
-    
-    // Observe elements for animation
-    document.querySelectorAll('.feature-card, .demo-content, .stat').forEach(el => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(30px)';
-        el.style.transition = 'all 0.6s ease';
-        observer.observe(el);
-    });
-}
+    }
 
-function setupDemoTabs() {
-    const tabs = document.querySelectorAll('.demo-tab');
-    const contents = {
-        0: '.original-content',
-        1: '.transformed-content'
-    };
-    
-    tabs.forEach((tab, index) => {
-        tab.addEventListener('click', () => {
-            // Remove active class from all tabs
-            tabs.forEach(t => t.classList.remove('active'));
-            
-            // Add active class to clicked tab
-            tab.classList.add('active');
-            
-            // Show corresponding content
-            Object.values(contents).forEach(content => {
-                const element = document.querySelector(content);
-                if (element) element.style.display = 'none';
+    /* -------------------------------------------------------------- settings */
+    function readSettings() {
+        const key = sessionStorage.getItem(STORAGE_KEY) || "";
+        const model = sessionStorage.getItem(STORAGE_MODEL) || (window.GEMINI_MODELS[0] || {}).id;
+        return { key: key, model: model };
+    }
+
+    function populateModels(selected) {
+        const select = $("#modelSelect");
+        if (!select) { return; }
+        select.innerHTML = "";
+        (window.GEMINI_MODELS || []).forEach(function (model) {
+            const option = make("option", null, model.label);
+            option.value = model.id;
+            if (model.id === selected) { option.selected = true; }
+            select.appendChild(option);
+        });
+    }
+
+    function setupSettings() {
+        const modal = $("#settingsModal");
+        const keyInput = $("#apiKeyInput");
+        const modelSelect = $("#modelSelect");
+        const toggleKey = $("#toggleKeyButton");
+        if (!modal || !keyInput) { return; }
+
+        populateModels(readSettings().model);
+        keyInput.value = readSettings().key;
+
+        $$("[data-open-settings]").forEach(function (button) {
+            button.addEventListener("click", function () { openSettings(); });
+        });
+
+        $$("[data-close-settings]").forEach(function (button) {
+            button.addEventListener("click", function () { closeSettings(); });
+        });
+
+        if (toggleKey) {
+            toggleKey.addEventListener("click", function () {
+                const visible = keyInput.type === "text";
+                keyInput.type = visible ? "password" : "text";
+                toggleKey.setAttribute("aria-pressed", visible ? "false" : "true");
+                toggleKey.textContent = visible ? "Show" : "Hide";
             });
-            
-            if (contents[index]) {
-                const targetContent = document.querySelector(contents[index]);
-                if (targetContent) targetContent.style.display = 'block';
-            }
-        });
-    });
-}
-
-// File handling functions
-function handleDragOver(e) {
-    e.preventDefault();
-    e.currentTarget.classList.add('dragover');
-}
-
-function handleDragLeave(e) {
-    e.preventDefault();
-    e.currentTarget.classList.remove('dragover');
-}
-
-function handleDrop(e) {
-    e.preventDefault();
-    e.currentTarget.classList.remove('dragover');
-    
-    const files = Array.from(e.dataTransfer.files);
-    processFiles(files);
-}
-
-function handleFileSelect(e) {
-    const files = Array.from(e.target.files);
-    processFiles(files);
-}
-
-function processFiles(files) {
-    uploadedFiles = files;
-    
-    // Validate files
-    const validFiles = files.filter(file => {
-        const validTypes = ['pdf', 'jpg', 'jpeg', 'png', 'mp4', 'mp3', 'txt', 'docx'];
-        const extension = file.name.split('.').pop().toLowerCase();
-        const maxSize = 50 * 1024 * 1024; // 50MB
-        
-        if (!validTypes.includes(extension)) {
-            showNotification(`Unsupported file type: ${extension}`, 'error');
-            return false;
         }
-        
-        if (file.size > maxSize) {
-            showNotification(`File too large: ${file.name}`, 'error');
-            return false;
-        }
-        
-        return true;
-    });
-    
-    if (validFiles.length > 0) {
-        showNotification(`${validFiles.length} file(s) ready for processing`, 'success');
-        startProcessing();
-    }
-}
 
-function startProcessing() {
-    // Hide upload area
-    document.getElementById('uploadArea').style.display = 'none';
-    
-    // Show processing status
-    const processingStatus = document.getElementById('processingStatus');
-    processingStatus.style.display = 'block';
-    
-    // Start the processing animation
-    simulateProcessing();
-}
-
-function simulateProcessing() {
-    const progressFill = document.getElementById('progressFill');
-    let progress = 0;
-    
-    const progressInterval = setInterval(() => {
-        progress += Math.random() * 15;
-        if (progress > 100) progress = 100;
-        
-        progressFill.style.width = `${progress}%`;
-        
-        if (progress >= 100) {
-            clearInterval(progressInterval);
-            setTimeout(() => {
-                showLearningStyleDetection();
-            }, 1000);
-        }
-    }, 200);
-}
-
-function showLearningStyleDetection() {
-    // Hide processing status
-    document.getElementById('processingStatus').style.display = 'none';
-    
-    // Show learning style detection
-    const learningStyle = document.getElementById('learningStyle');
-    learningStyle.style.display = 'block';
-    
-    // Animate the learning style bars
-    setTimeout(() => {
-        const styleFills = document.querySelectorAll('.style-fill');
-        styleFills.forEach((fill, index) => {
-            setTimeout(() => {
-                fill.style.width = fill.style.width;
-            }, index * 300);
-        });
-    }, 500);
-    
-    // After detection, show results
-    setTimeout(() => {
-        showProcessingResults();
-    }, 3000);
-}
-
-async function showProcessingResults() {
-    try {
-        let results;
-        
-        if (geminiAPI && uploadedFiles.length > 0) {
-            // Use actual Gemini 3 Pro API
-            showNotification('Using Gemini 3 Pro for analysis...', 'info');
-            const analyses = await geminiAPI.analyzeContent(uploadedFiles);
-            
-            // Combine analyses into a single result
-            results = combineAnalyses(analyses);
-            currentAnalysis = results;
-            
-        } else {
-            // Demo mode with mock results
-            results = {
-                contentType: 'Educational Document',
-                learningStyle: 'Visual Learner',
-                keyTopics: ['Machine Learning', 'Neural Networks', 'Data Science'],
-                suggestedActivities: [
-                    'Interactive Concept Maps',
-                    'Visual Explanations', 
-                    'Practice Quizzes',
-                    'Audio Summaries'
-                ],
-                progressTracking: true,
-                adaptiveDifficulty: true,
-                contentSummary: 'Comprehensive overview of machine learning fundamentals and applications',
-                difficultyLevel: 'intermediate',
-                estimatedReadingTime: 25,
-                assessmentQuestions: [
-                    {
-                        question: 'What is the main difference between supervised and unsupervised learning?',
-                        options: [
-                            'Supervised learning uses labeled data, unsupervised does not',
-                            'Supervised learning is faster than unsupervised',
-                            'Supervised learning is more accurate',
-                            'There is no difference'
-                        ],
-                        correctAnswer: 'Supervised learning uses labeled data, unsupervised does not'
-                    }
-                ]
-            };
-        }
-        
-        console.log('📊 Processing Results:', results);
-        showNotification('AI analysis complete! Your personalized learning experience is ready.', 'success');
-        
-        // Show the learning interface
-        setTimeout(() => {
-            showLearningInterface(results);
-        }, 2000);
-        
-    } catch (error) {
-        console.error('Error in processing:', error);
-        showNotification('Analysis failed. Using demo mode.', 'error');
-        
-        // Fallback to demo results
-        const demoResults = {
-            contentType: 'Educational Document',
-            learningStyle: 'Visual Learner',
-            keyTopics: ['Demo Topic 1', 'Demo Topic 2', 'Demo Topic 3'],
-            suggestedActivities: ['Demo Activity 1', 'Demo Activity 2'],
-            progressTracking: true,
-            adaptiveDifficulty: true
-        };
-        
-        setTimeout(() => {
-            showLearningInterface(demoResults);
-        }, 2000);
-    }
-}
-
-function combineAnalyses(analyses) {
-    // Combine multiple file analyses into a unified result
-    const combined = {
-        contentType: 'Mixed Educational Content',
-        learningStyle: 'Mixed',
-        keyTopics: [],
-        suggestedActivities: [],
-        progressTracking: true,
-        adaptiveDifficulty: true,
-        contentSummary: '',
-        difficultyLevel: 'intermediate',
-        estimatedReadingTime: 0,
-        assessmentQuestions: []
-    };
-    
-    analyses.forEach((analysis, index) => {
-        if (analysis.success && analysis.analysis) {
-            const data = analysis.analysis;
-            
-            // Combine key topics
-            if (data.keyTopics && data.keyTopics.length > 0) {
-                combined.keyTopics.push(...data.keyTopics);
-            }
-            
-            // Combine suggested activities
-            if (data.interactiveElements && data.interactiveElements.length > 0) {
-                combined.suggestedActivities.push(...data.interactiveElements);
-            }
-            
-            // Combine assessment questions
-            if (data.assessmentQuestions && data.assessmentQuestions.length > 0) {
-                combined.assessmentQuestions.push(...data.assessmentQuestions);
-            }
-            
-            // Update reading time
-            combined.estimatedReadingTime += data.estimatedReadingTime || 0;
-            
-            // Use the first non-empty content summary
-            if (!combined.contentSummary && data.contentSummary) {
-                combined.contentSummary = data.contentSummary;
-            }
-        }
-    });
-    
-    // Remove duplicates and clean up
-    combined.keyTopics = [...new Set(combined.keyTopics)];
-    combined.suggestedActivities = [...new Set(combined.suggestedActivities)];
-    
-    // Default learning style if not determined
-    if (!combined.learningStyle || combined.learningStyle === 'Mixed') {
-        combined.learningStyle = 'Visual-Kinesthetic';
-    }
-    
-    return combined;
-}
-
-function showLearningInterface(results) {
-    // Create learning interface modal or page
-    const modal = document.createElement('div');
-    modal.className = 'learning-modal';
-    modal.innerHTML = `
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>🎯 Your Personalized Learning Experience</h2>
-                <button class="close-modal" onclick="closeModal()">&times;</button>
-            </div>
-            <div class="modal-body">
-                <div class="learning-style-result">
-                    <h3>Your Learning Style: ${results.learningStyle}</h3>
-                    <p>Based on AI analysis, we've customized your content for optimal learning.</p>
-                </div>
-                <div class="content-preview">
-                    <h4>Interactive Elements Generated:</h4>
-                    <ul>
-                        ${results.suggestedActivities.map(activity => `<li>✅ ${activity}</li>`).join('')}
-                    </ul>
-                </div>
-                <div class="action-buttons">
-                    <button class="primary-button" onclick="startLearningSession()">
-                        <i class="fas fa-play"></i>
-                        Start Learning Session
-                    </button>
-                    <button class="secondary-button" onclick="downloadMaterials()">
-                        <i class="fas fa-download"></i>
-                        Download Materials
-                    </button>
-                </div>
-            </div>
-        </div>
-    `;
-    
-    document.body.appendChild(modal);
-    
-    // Add modal styles
-    const modalStyles = `
-        .learning-modal {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.8);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 2000;
-            opacity: 0;
-            animation: fadeIn 0.3s ease forwards;
-        }
-        
-        .modal-content {
-            background: white;
-            border-radius: 20px;
-            max-width: 600px;
-            width: 90%;
-            max-height: 80vh;
-            overflow-y: auto;
-            transform: scale(0.9);
-            animation: scaleIn 0.3s ease forwards;
-        }
-        
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 2rem;
-            border-bottom: 1px solid #e5e7eb;
-        }
-        
-        .modal-header h2 {
-            color: #1f2937;
-            margin: 0;
-        }
-        
-        .close-modal {
-            background: none;
-            border: none;
-            font-size: 2rem;
-            color: #6b7280;
-            cursor: pointer;
-            padding: 0;
-            width: 30px;
-            height: 30px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        
-        .modal-body {
-            padding: 2rem;
-        }
-        
-        .learning-style-result {
-            background: linear-gradient(135deg, #4f46e5, #7c3aed);
-            color: white;
-            padding: 1.5rem;
-            border-radius: 12px;
-            margin-bottom: 2rem;
-            text-align: center;
-        }
-        
-        .content-preview {
-            margin-bottom: 2rem;
-        }
-        
-        .content-preview ul {
-            list-style: none;
-            padding: 0;
-        }
-        
-        .content-preview li {
-            padding: 0.5rem 0;
-            border-bottom: 1px solid #f3f4f6;
-        }
-        
-        .action-buttons {
-            display: flex;
-            gap: 1rem;
-            justify-content: center;
-        }
-        
-        @keyframes fadeIn {
-            to { opacity: 1; }
-        }
-        
-        @keyframes scaleIn {
-            to { transform: scale(1); }
-        }
-        
-        @media (max-width: 480px) {
-            .action-buttons {
-                flex-direction: column;
-            }
-        }
-    `;
-    
-    if (!document.getElementById('modalStyles')) {
-        const styleSheet = document.createElement('style');
-        styleSheet.id = 'modalStyles';
-        styleSheet.textContent = modalStyles;
-        document.head.appendChild(styleSheet);
-    }
-}
-
-// Utility functions
-function showNotification(message, type = 'info') {
-    const notification = document.createElement('div');
-    notification.className = `notification notification-${type}`;
-    notification.innerHTML = `
-        <div class="notification-content">
-            <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i>
-            <span>${message}</span>
-        </div>
-    `;
-    
-    // Add notification styles
-    notification.style.cssText = `
-        position: fixed;
-        top: 20px;
-        right: 20px;
-        background: ${type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : '#3b82f6'};
-        color: white;
-        padding: 1rem 1.5rem;
-        border-radius: 8px;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-        z-index: 3000;
-        transform: translateX(100%);
-        transition: transform 0.3s ease;
-    `;
-    
-    document.body.appendChild(notification);
-    
-    // Animate in
-    setTimeout(() => {
-        notification.style.transform = 'translateX(0)';
-    }, 100);
-    
-    // Auto remove
-    setTimeout(() => {
-        notification.style.transform = 'translateX(100%)';
-        setTimeout(() => {
-            if (notification.parentNode) {
-                notification.parentNode.removeChild(notification);
-            }
-        }, 300);
-    }, 4000);
-}
-
-function closeModal() {
-    const modal = document.querySelector('.learning-modal');
-    if (modal) {
-        modal.style.opacity = '0';
-        modal.style.transform = 'scale(0.9)';
-        setTimeout(() => {
-            if (modal.parentNode) {
-                modal.parentNode.removeChild(modal);
-            }
-        }, 300);
-    }
-}
-
-function startLearningSession() {
-    closeModal();
-    showNotification('Starting your personalized learning session...', 'success');
-    // In a real implementation, this would navigate to the learning interface
-}
-
-function downloadMaterials() {
-    showNotification('Preparing your materials for download...', 'info');
-    // In a real implementation, this would generate and download materials
-}
-
-// Navigation functions
-function startLearning() {
-    document.getElementById('upload').scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-    });
-}
-
-function showDemo() {
-    document.getElementById('demo').scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-    });
-}
-
-function showFeatures() {
-    document.getElementById('features').scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-    });
-}
-
-// Gemini 3 Pro Integration (Mock implementation)
-// In a real implementation, this would use the actual Gemini 3 Pro API
-
-async function analyzeContentWithGemini(files) {
-    // This is a placeholder for actual Gemini 3 Pro integration
-    // In the real implementation, you would:
-    
-    /*
-    const { GoogleGenerativeAI } = require('@google/generative-ai');
-    
-    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-    const model = genAI.getGenerativeModel({ model: "gemini-3-pro-preview" });
-    
-    for (const file of files) {
-        // Process file based on type
-        let content;
-        if (file.type.startsWith('image/')) {
-            content = await file.arrayBuffer();
-        } else if (file.type === 'application/pdf') {
-            content = await extractPDFContent(file);
-        } else {
-            content = await file.text();
-        }
-        
-        const result = await model.generateContent([
-            {
-                inlineData: {
-                    mimeType: file.type,
-                    data: content
+        const save = $("#saveSettingsButton");
+        if (save) {
+            save.addEventListener("click", function () {
+                const value = keyInput.value.trim();
+                if (value) {
+                    sessionStorage.setItem(STORAGE_KEY, value);
+                } else {
+                    sessionStorage.removeItem(STORAGE_KEY);
                 }
-            },
-            "Analyze this educational content and provide: 1) Content summary, 2) Key concepts, 3) Learning objectives, 4) Suggested interactive elements, 5) Learning style recommendations"
-        ]);
-        
-        const response = await result.response;
-        const text = response.text();
-        
-        // Process the AI response
-        const analysis = parseAIResponse(text);
-        console.log('AI Analysis:', analysis);
-    }
-    */
-    
-    // Mock response for demo
-    return new Promise(resolve => {
-        setTimeout(() => {
-            resolve({
-                summary: "Educational content about machine learning and AI applications",
-                keyConcepts: ["Neural Networks", "Deep Learning", "Data Processing"],
-                learningObjectives: ["Understand ML fundamentals", "Apply AI concepts"],
-                interactiveElements: ["Interactive diagrams", "Code examples", "Quiz questions"],
-                learningStyle: "Visual-Kinesthetic"
+                if (modelSelect && modelSelect.value) {
+                    sessionStorage.setItem(STORAGE_MODEL, modelSelect.value);
+                }
+                closeSettings();
+                toast(value ? "Gemini key saved for this tab." : "Key cleared. EduVibe will use demo content.", "success");
             });
-        }, 2000);
-    });
-}
+        }
 
-// Export functions for use in other modules
-window.EduVibe = {
-    startLearning,
-    showDemo,
-    showFeatures,
-    analyzeContentWithGemini
-};
+        const clear = $("#clearKeyButton");
+        if (clear) {
+            clear.addEventListener("click", function () {
+                sessionStorage.removeItem(STORAGE_KEY);
+                keyInput.value = "";
+                toast("API key removed from this tab.", "info");
+            });
+        }
 
-// Initialize scroll effects
-window.addEventListener('scroll', function() {
-    const header = document.querySelector('.header');
-    if (window.scrollY > 100) {
-        header.style.background = 'rgba(255, 255, 255, 0.98)';
-    } else {
-        header.style.background = 'rgba(255, 255, 255, 0.95)';
+        modal.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") { closeSettings(); return; }
+            if (event.key === "Tab") { trapFocus(event, modal); }
+        });
     }
-});
+
+    function openSettings() {
+        const modal = $("#settingsModal");
+        if (!modal) { return; }
+        state.lastFocus = document.activeElement;
+        modal.hidden = false;
+        document.body.style.overflow = "hidden";
+        const keyInput = $("#apiKeyInput");
+        if (keyInput) { keyInput.focus(); }
+    }
+
+    function closeSettings() {
+        const modal = $("#settingsModal");
+        if (!modal || modal.hidden) { return; }
+        modal.hidden = true;
+        document.body.style.overflow = "";
+        if (state.lastFocus && typeof state.lastFocus.focus === "function") {
+            state.lastFocus.focus();
+        }
+    }
+
+    function trapFocus(event, container) {
+        const focusable = $$("a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex='-1'])", container)
+            .filter(function (node) { return node.offsetParent !== null; });
+        if (focusable.length === 0) { return; }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
+    }
+
+    /* ---------------------------------------------------------------- files */
+    function validateFile(file) {
+        const extension = extensionOf(file.name);
+        if (ALLOWED_EXTENSIONS.indexOf(extension) === -1) {
+            return file.name + ": unsupported format (" + (extension || "no extension") + ").";
+        }
+        if (file.size > MAX_FILE_BYTES) {
+            return file.name + ": larger than the 50 MB limit (" + formatBytes(file.size) + ").";
+        }
+        if (state.files.length >= MAX_FILES && !state.files.some(function (item) { return item.name === file.name && item.size === file.size; })) {
+            return file.name + ": only " + MAX_FILES + " files can be analysed at once.";
+        }
+        return null;
+    }
+
+    function addFiles(incoming) {
+        const errors = [];
+        const accepted = [];
+
+        Array.prototype.slice.call(incoming).forEach(function (file) {
+            const duplicate = state.files.some(function (item) { return item.name === file.name && item.size === file.size; });
+            if (duplicate) { return; }
+            const problem = validateFile(file);
+            if (problem) { errors.push(problem); return; }
+            accepted.push(file);
+        });
+
+        const errorBox = $("#fileErrors");
+        if (errorBox) {
+            errorBox.innerHTML = "";
+            if (errors.length > 0) {
+                errorBox.appendChild(make("strong", null, "Some files were not added:"));
+                const list = make("ul");
+                errors.forEach(function (message) { list.appendChild(make("li", null, message)); });
+                errorBox.appendChild(list);
+                errorBox.hidden = false;
+            } else {
+                errorBox.hidden = true;
+            }
+        }
+
+        state.files = state.files.concat(accepted).slice(0, MAX_FILES);
+        renderFiles();
+        if (errors.length > 0) {
+            toast(errors.length + " file(s) were rejected.", "error");
+        } else if (accepted.length > 0) {
+            toast(accepted.length + " file(s) ready to analyse.", "success");
+        }
+    }
+
+    function renderFiles() {
+        const list = $("#fileList");
+        const actions = $("#uploadActions");
+        if (!list) { return; }
+
+        list.innerHTML = "";
+        state.files.forEach(function (file, index) {
+            const row = make("div", "file-item");
+
+            const badge = make("span", "file-icon");
+            badge.appendChild(makeIcon(extensionOf(file.name) === "pdf" || extensionOf(file.name) === "docx" ? "i-file" : "i-upload", 18));
+            row.appendChild(badge);
+
+            const meta = make("div", "file-meta");
+            meta.appendChild(make("span", "file-name", file.name));
+            meta.appendChild(make("span", "file-size", formatBytes(file.size) + " - " + (file.type || "unknown type")));
+            row.appendChild(meta);
+
+            const remove = make("button", "icon-button");
+            remove.type = "button";
+            remove.setAttribute("aria-label", "Remove " + file.name);
+            remove.appendChild(makeIcon("i-close", 18));
+            remove.addEventListener("click", function () {
+                state.files.splice(index, 1);
+                renderFiles();
+            });
+            row.appendChild(remove);
+
+            list.appendChild(row);
+        });
+
+        if (actions) { actions.hidden = state.files.length === 0; }
+    }
+
+    function setupUpload() {
+        const area = $("#uploadArea");
+        const input = $("#fileInput");
+        const browse = $("#browseButton");
+        if (!area || !input) { return; }
+
+        area.addEventListener("dragover", function (event) {
+            event.preventDefault();
+            area.classList.add("dragover");
+        });
+
+        area.addEventListener("dragleave", function (event) {
+            event.preventDefault();
+            area.classList.remove("dragover");
+        });
+
+        area.addEventListener("drop", function (event) {
+            event.preventDefault();
+            area.classList.remove("dragover");
+            if (state.running) { toast("Wait for the current analysis to finish.", "info"); return; }
+            addFiles(event.dataTransfer.files);
+        });
+
+        area.addEventListener("click", function (event) {
+            if (event.target.closest("button")) { return; }
+            input.click();
+        });
+
+        area.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                input.click();
+            }
+        });
+
+        if (browse) {
+            browse.addEventListener("click", function (event) {
+                event.stopPropagation();
+                input.click();
+            });
+        }
+
+        input.addEventListener("change", function () {
+            addFiles(input.files);
+            input.value = "";
+        });
+
+        const clear = $("#clearFilesButton");
+        if (clear) {
+            clear.addEventListener("click", function () {
+                state.files = [];
+                renderFiles();
+                const errorBox = $("#fileErrors");
+                if (errorBox) { errorBox.hidden = true; }
+            });
+        }
+
+        const analyze = $("#analyzeButton");
+        if (analyze) {
+            analyze.addEventListener("click", function () { runAnalysis(); });
+        }
+
+        const cancel = $("#cancelButton");
+        if (cancel) {
+            cancel.addEventListener("click", function () {
+                if (state.controller) { state.controller.abort(); }
+            });
+        }
+    }
+
+    /* ------------------------------------------------------------- analysis */
+    function setStepState(index) {
+        const list = $("#stepList");
+        if (!list) { return; }
+        $$("li", list).forEach(function (item, position) {
+            item.classList.toggle("done", position < index);
+            item.classList.toggle("active", position === index);
+        });
+    }
+
+    function buildStepList() {
+        const list = $("#stepList");
+        if (!list) { return; }
+        list.innerHTML = "";
+        ANALYSIS_STEPS.forEach(function (step) {
+            list.appendChild(make("li", null, step));
+        });
+    }
+
+    function setProgress(percent, title, detail) {
+        const bar = $("#progressBar");
+        const fill = $("#progressFill");
+        if (fill) { fill.style.width = percent + "%"; }
+        if (bar) { bar.setAttribute("aria-valuenow", String(percent)); }
+        if (title) { $("#progressTitle").textContent = title; }
+        if (detail) { $("#progressDetail").textContent = detail; }
+    }
+
+    function runAnalysis() {
+        if (state.running) { return; }
+        if (state.files.length === 0) {
+            toast("Add at least one file first.", "error");
+            return;
+        }
+
+        const settings = readSettings();
+        const client = new window.GeminiClient(settings.key, settings.model);
+        const useLive = client.hasKey;
+
+        state.running = true;
+        state.controller = new AbortController();
+
+        const panel = $("#processingPanel");
+        const uploadArea = $("#uploadArea");
+        const actions = $("#uploadActions");
+        const analyze = $("#analyzeButton");
+        const cancel = $("#cancelButton");
+
+        if (panel) { panel.hidden = false; }
+        if (uploadArea) { uploadArea.style.display = "none"; }
+        if (actions) { actions.hidden = true; }
+        if (analyze) { analyze.disabled = true; }
+        if (cancel) { cancel.hidden = false; }
+
+        buildStepList();
+        setStepState(0);
+        setProgress(8, "Analysing your material", useLive ? "Sending files to " + settings.model : "Building a demo lesson");
+
+        const report = function (message) {
+            const index = ANALYSIS_STEPS.findIndex(function (step) { return message.indexOf(step.split(" ")[0]) !== -1; });
+            if (index !== -1) { setStepState(index); }
+            setProgress(Math.min(92, 8 + index * 18), "Analysing your material", message);
+        };
+
+        const finish = function (analysis) {
+            state.running = false;
+            state.analysis = analysis;
+            setProgress(100, "Analysis complete", "Your lesson is ready");
+            setStepState(ANALYSIS_STEPS.length);
+            renderLearningStyle(analysis);
+
+            if (panel) { panel.hidden = true; }
+            if (uploadArea) { uploadArea.style.display = ""; }
+            if (actions) { actions.hidden = false; }
+            if (analyze) { analyze.disabled = false; }
+
+            setTimeout(function () {
+                renderResults(analysis);
+                const results = $("#results");
+                if (results) {
+                    results.scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+            }, 650);
+        };
+
+        const fail = function (error) {
+            state.running = false;
+            if (panel) { panel.hidden = true; }
+            if (uploadArea) { uploadArea.style.display = ""; }
+            if (actions) { actions.hidden = false; }
+            if (analyze) { analyze.disabled = false; }
+
+            if (error && error.name === "AbortError") {
+                toast("Analysis cancelled.", "info");
+                return;
+            }
+            toast("Live analysis failed: " + (error && error.message ? error.message : "unknown error") + ". Falling back to demo content.", "error");
+            finish(JSON.parse(JSON.stringify(window.EduVibeDemo.analysis)));
+        };
+
+        if (!useLive) {
+            let step = 0;
+            const timer = setInterval(function () {
+                step += 1;
+                setStepState(Math.min(step, ANALYSIS_STEPS.length - 1));
+                setProgress(Math.min(92, 10 + step * 16), "Analysing your material", ANALYSIS_STEPS[Math.min(step, ANALYSIS_STEPS.length - 1)]);
+                if (step >= 4) {
+                    clearInterval(timer);
+                    finish(JSON.parse(JSON.stringify(window.EduVibeDemo.analysis)));
+                }
+            }, 420);
+            return;
+        }
+
+        client.analyzeFiles(state.files, { signal: state.controller.signal, onStep: report })
+            .then(finish)
+            .catch(fail);
+    }
+
+    function renderLearningStyle(analysis) {
+        const section = $("#learningStyle");
+        const grid = $("#styleGrid");
+        if (!section || !grid) { return; }
+
+        grid.innerHTML = "";
+        const styles = [
+            { id: "visual", label: "Visual", icon: "i-chart" },
+            { id: "auditory", label: "Auditory", icon: "i-bulb" },
+            { id: "kinesthetic", label: "Kinesthetic", icon: "i-user" }
+        ];
+
+        styles.forEach(function (style, position) {
+            const value = analysis.styleScores[style.id] || 0;
+            const card = make("div", "style-card");
+
+            const head = make("div", "style-card-head");
+            const label = make("span");
+            label.appendChild(makeIcon(style.icon, 16));
+            label.appendChild(document.createTextNode(" " + style.label));
+            head.appendChild(label);
+            head.appendChild(make("span", null, value + "%"));
+            card.appendChild(head);
+
+            const track = make("div", "style-track");
+            const fill = make("div", "style-fill");
+            track.appendChild(fill);
+            card.appendChild(track);
+            grid.appendChild(card);
+
+            setTimeout(function () { fill.style.width = value + "%"; }, 120 * position);
+        });
+
+        section.hidden = false;
+    }
+
+    /* -------------------------------------------------------------- results */
+    function renderResults(analysis) {
+        const body = $("#resultsBody");
+        const badge = $("#modeBadge");
+        const subtitle = $("#resultsSubtitle");
+        if (!body) { return; }
+
+        body.innerHTML = "";
+        badge.className = "mode-badge " + (analysis.source === "live" ? "live" : "demo");
+        badge.textContent = analysis.source === "live" ? "Live Gemini analysis" : "Demo content";
+        subtitle.textContent = analysis.source === "live"
+            ? "Generated by " + analysis.model + " from your uploaded material"
+            : "A worked example - add a Gemini key in settings to analyse your own material";
+
+        const grid = make("div", "result-grid");
+
+        /* Main column */
+        const main = make("div");
+
+        const summaryCard = make("div", "result-card");
+        const summaryHead = make("h3");
+        summaryHead.appendChild(makeIcon("i-bulb", 20));
+        summaryHead.appendChild(document.createTextNode(" Summary"));
+        summaryCard.appendChild(summaryHead);
+        summaryCard.appendChild(make("p", "result-summary", analysis.contentSummary));
+
+        const stats = make("div", "stat-row");
+        const statItems = [
+            { value: analysis.difficultyLevel, label: "Difficulty" },
+            { value: analysis.estimatedReadingTime + " min", label: "Study time" },
+            { value: analysis.suggestedLearningStyle, label: "Learning style" },
+            { value: String(analysis.assessmentQuestions.length), label: "Questions" }
+        ];
+        statItems.forEach(function (item) {
+            const box = make("div", "stat-box");
+            box.appendChild(make("span", "value", item.value));
+            box.appendChild(make("span", "label", item.label));
+            stats.appendChild(box);
+        });
+        summaryCard.appendChild(stats);
+        main.appendChild(summaryCard);
+
+        if (analysis.keyTopics.length > 0) {
+            const topicsCard = make("div", "result-card");
+            const head = make("h3");
+            head.appendChild(makeIcon("i-sparkle", 20));
+            head.appendChild(document.createTextNode(" Key topics"));
+            topicsCard.appendChild(head);
+            const list = make("ul", "topic-list");
+            analysis.keyTopics.forEach(function (topic) { list.appendChild(make("li", "chip", topic)); });
+            topicsCard.appendChild(list);
+            main.appendChild(topicsCard);
+        }
+
+        if (analysis.learningPath.length > 0) {
+            const pathCard = make("div", "result-card");
+            const head = make("h3");
+            head.appendChild(makeIcon("i-network", 20));
+            head.appendChild(document.createTextNode(" Your learning path"));
+            pathCard.appendChild(head);
+            const list = make("ol", "path-list");
+            analysis.learningPath.forEach(function (step) {
+                const item = make("li", "path-item");
+                item.appendChild(make("strong", null, step.title));
+                if (step.description) { item.appendChild(make("p", null, step.description)); }
+                list.appendChild(item);
+            });
+            pathCard.appendChild(list);
+
+            const actions = make("div", "demo-actions");
+            const start = make("button", "primary-button");
+            start.type = "button";
+            start.appendChild(makeIcon("i-play", 18));
+            start.appendChild(document.createTextNode(" Start this path"));
+            start.addEventListener("click", function () { startSession(); });
+            actions.appendChild(start);
+            pathCard.appendChild(actions);
+            main.appendChild(pathCard);
+        }
+
+        if (analysis.assessmentQuestions.length > 0) {
+            const quizCard = make("div", "result-card");
+            const head = make("h3");
+            head.appendChild(makeIcon("i-check", 20));
+            head.appendChild(document.createTextNode(" Check your understanding"));
+            quizCard.appendChild(head);
+            quizCard.appendChild(buildQuiz(analysis.assessmentQuestions));
+            main.appendChild(quizCard);
+        }
+
+        /* Side column */
+        const side = make("div");
+
+        if (analysis.learningObjectives.length > 0) {
+            const card = make("div", "result-card");
+            const head = make("h3");
+            head.appendChild(makeIcon("i-cap", 20));
+            head.appendChild(document.createTextNode(" Learning objectives"));
+            card.appendChild(head);
+            const list = make("ul");
+            analysis.learningObjectives.forEach(function (objective) {
+                const item = make("li", null, objective);
+                item.style.marginBottom = "0.4rem";
+                list.appendChild(item);
+            });
+            card.appendChild(list);
+            side.appendChild(card);
+        }
+
+        if (analysis.realWorldApplications.length > 0) {
+            const card = make("div", "result-card");
+            const head = make("h3");
+            head.appendChild(makeIcon("i-network", 20));
+            head.appendChild(document.createTextNode(" Where this applies"));
+            card.appendChild(head);
+            const list = make("ul");
+            analysis.realWorldApplications.forEach(function (item) {
+                const entry = make("li", null, item);
+                entry.style.marginBottom = "0.4rem";
+                list.appendChild(entry);
+            });
+            card.appendChild(list);
+            side.appendChild(card);
+        }
+
+        if (analysis.prerequisiteKnowledge.length > 0) {
+            const card = make("div", "result-card");
+            const head = make("h3");
+            head.appendChild(makeIcon("i-alert", 20));
+            head.appendChild(document.createTextNode(" Before you start"));
+            card.appendChild(head);
+            const list = make("ul");
+            analysis.prerequisiteKnowledge.forEach(function (item) {
+                const entry = make("li", null, item);
+                entry.style.marginBottom = "0.4rem";
+                list.appendChild(entry);
+            });
+            card.appendChild(list);
+            side.appendChild(card);
+        }
+
+        if (analysis.interactiveElements.length > 0) {
+            const card = make("div", "result-card");
+            const head = make("h3");
+            head.appendChild(makeIcon("i-sparkle", 20));
+            head.appendChild(document.createTextNode(" Interactive elements"));
+            card.appendChild(head);
+            const list = make("ul");
+            analysis.interactiveElements.forEach(function (item) {
+                const entry = make("li", null, item);
+                entry.style.marginBottom = "0.4rem";
+                list.appendChild(entry);
+            });
+            card.appendChild(list);
+            side.appendChild(card);
+        }
+
+        const actionCard = make("div", "result-card");
+        const download = make("button", "secondary-button");
+        download.type = "button";
+        download.appendChild(makeIcon("i-download", 18));
+        download.appendChild(document.createTextNode(" Download study notes"));
+        download.addEventListener("click", function () { downloadMaterials(analysis); });
+        actionCard.appendChild(download);
+
+        const again = make("button", "secondary-button");
+        again.type = "button";
+        again.style.marginLeft = "0.6rem";
+        again.appendChild(makeIcon("i-refresh", 18));
+        again.appendChild(document.createTextNode(" Analyse other files"));
+        again.addEventListener("click", function () {
+            state.files = [];
+            renderFiles();
+            $("#results").hidden = true;
+            $("#upload").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        actionCard.appendChild(again);
+        side.appendChild(actionCard);
+
+        grid.appendChild(main);
+        grid.appendChild(side);
+        body.appendChild(grid);
+
+        $("#results").hidden = false;
+    }
+
+    function buildQuiz(questions) {
+        const wrapper = make("div", "quiz-block");
+
+        const score = make("div", "quiz-score");
+        const scoreText = make("span", null, "0 of " + questions.length + " correct");
+        score.appendChild(scoreText);
+        const reset = make("button", "secondary-button");
+        reset.type = "button";
+        reset.style.padding = "0.45rem 0.9rem";
+        reset.textContent = "Retry";
+        reset.addEventListener("click", function () { buildQuizInto(wrapper, questions); });
+        score.appendChild(reset);
+        wrapper.appendChild(score);
+
+        buildQuizInto(wrapper, questions, scoreText);
+        return wrapper;
+    }
+
+    function buildQuizInto(wrapper, questions, scoreText) {
+        const existing = $$(".quiz-question", wrapper);
+        existing.forEach(function (node) { node.parentNode.removeChild(node); });
+
+        let answered = 0;
+        let correct = 0;
+
+        questions.forEach(function (question) {
+            const block = make("div", "quiz-question");
+            block.appendChild(make("h4", null, question.question));
+
+            const options = make("div", "quiz-options");
+            question.options.forEach(function (option) {
+                const button = make("button", "quiz-choice", option);
+                button.type = "button";
+                button.addEventListener("click", function () {
+                    if (block.dataset.answered === "true") { return; }
+                    block.dataset.answered = "true";
+                    answered += 1;
+                    const isCorrect = option === question.correctAnswer;
+                    if (isCorrect) { correct += 1; }
+                    $$(".quiz-choice", block).forEach(function (choice) {
+                        choice.disabled = true;
+                        if (choice.textContent === question.correctAnswer) { choice.classList.add("correct"); }
+                    });
+                    if (!isCorrect) { button.classList.add("incorrect"); }
+                    if (question.explanation) {
+                        const note = make("div", "quiz-explanation");
+                        note.appendChild(make("strong", null, "Why: "));
+                        note.appendChild(document.createTextNode(question.explanation));
+                        block.appendChild(note);
+                    }
+                    if (scoreText) { scoreText.textContent = correct + " of " + questions.length + " correct"; }
+                    saveProgress(correct, questions.length);
+                });
+                options.appendChild(button);
+            });
+
+            block.appendChild(options);
+            wrapper.appendChild(block);
+        });
+    }
+
+    function startSession() {
+        const progress = loadProgress();
+        progress.sessions = (progress.sessions || 0) + 1;
+        progress.last = new Date().toISOString();
+        saveStorage(STORAGE_PROGRESS, progress);
+        toast("Session started. Progress is saved on this device.", "success");
+        const first = $(".path-item");
+        if (first) { first.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    }
+
+    function saveProgress(correct, total) {
+        const progress = loadProgress();
+        progress.best = Math.max(progress.best || 0, Math.round((correct / Math.max(total, 1)) * 100));
+        saveStorage(STORAGE_PROGRESS, progress);
+    }
+
+    function loadProgress() {
+        try {
+            return JSON.parse(localStorage.getItem(STORAGE_PROGRESS) || "{}") || {};
+        } catch (error) {
+            return {};
+        }
+    }
+
+    function saveStorage(key, value) {
+        try {
+            localStorage.setItem(key, JSON.stringify(value));
+        } catch (error) {
+            // Storage can be unavailable in private browsing; progress is optional.
+        }
+    }
+
+    function downloadMaterials(analysis) {
+        const lines = [];
+        lines.push("# EduVibe study notes");
+        lines.push("");
+        lines.push("Source: " + (analysis.source === "live" ? analysis.model : "EduVibe demo content"));
+        lines.push("Difficulty: " + analysis.difficultyLevel);
+        lines.push("Estimated study time: " + analysis.estimatedReadingTime + " minutes");
+        lines.push("");
+        lines.push("## Summary");
+        lines.push("");
+        lines.push(analysis.contentSummary);
+        lines.push("");
+        lines.push("## Key topics");
+        lines.push("");
+        analysis.keyTopics.forEach(function (topic) { lines.push("- " + topic); });
+        lines.push("");
+        lines.push("## Learning objectives");
+        lines.push("");
+        analysis.learningObjectives.forEach(function (item) { lines.push("- " + item); });
+        lines.push("");
+        lines.push("## Learning path");
+        lines.push("");
+        analysis.learningPath.forEach(function (step, index) {
+            lines.push((index + 1) + ". **" + step.title + "** - " + step.description);
+        });
+        lines.push("");
+        lines.push("## Self test");
+        lines.push("");
+        analysis.assessmentQuestions.forEach(function (question, index) {
+            lines.push((index + 1) + ". " + question.question);
+            question.options.forEach(function (option) { lines.push("   - " + option); });
+            lines.push("");
+            lines.push("   Answer: " + question.correctAnswer);
+            if (question.explanation) { lines.push("   Why: " + question.explanation); }
+            lines.push("");
+        });
+        if (analysis.realWorldApplications.length > 0) {
+            lines.push("## Real world applications");
+            lines.push("");
+            analysis.realWorldApplications.forEach(function (item) { lines.push("- " + item); });
+            lines.push("");
+        }
+        if (analysis.prerequisiteKnowledge.length > 0) {
+            lines.push("## Prerequisites");
+            lines.push("");
+            analysis.prerequisiteKnowledge.forEach(function (item) { lines.push("- " + item); });
+            lines.push("");
+        }
+        lines.push("---");
+        lines.push("Generated by EduVibe - AI-Powered Multimodal Learning Platform");
+        lines.push("Copyright (c) 2026 Cavin Otieno");
+
+        const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = make("a");
+        link.href = url;
+        link.download = "eduvibe-study-notes.md";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        toast("Study notes downloaded.", "success");
+    }
+
+    /* ------------------------------------------------------------ demo tabs */
+    function setupDemoTabs() {
+        const tabs = $$(".demo-tab");
+        if (tabs.length === 0) { return; }
+
+        function select(index) {
+            tabs.forEach(function (tab, position) {
+                const active = position === index;
+                tab.classList.toggle("active", active);
+                tab.setAttribute("aria-selected", active ? "true" : "false");
+                tab.setAttribute("tabindex", active ? "0" : "-1");
+                const panel = document.getElementById(tab.getAttribute("aria-controls"));
+                if (panel) {
+                    panel.hidden = !active;
+                    panel.classList.toggle("active", active);
+                }
+            });
+        }
+
+        tabs.forEach(function (tab, index) {
+            tab.addEventListener("click", function () { select(index); });
+            tab.addEventListener("keydown", function (event) {
+                let next = index;
+                if (event.key === "ArrowRight") { next = (index + 1) % tabs.length; }
+                else if (event.key === "ArrowLeft") { next = (index - 1 + tabs.length) % tabs.length; }
+                else if (event.key === "Home") { next = 0; }
+                else if (event.key === "End") { next = tabs.length - 1; }
+                else { return; }
+                event.preventDefault();
+                select(next);
+                tabs[next].focus();
+            });
+        });
+    }
+
+    /* ------------------------------------------------------------- lifecycle */
+    function registerServiceWorker() {
+        if (!("serviceWorker" in navigator)) { return; }
+        if (window.location.protocol !== "http:" && window.location.protocol !== "https:") { return; }
+        navigator.serviceWorker.register("sw.js").catch(function (error) {
+            console.warn("Service worker registration failed:", error);
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        setupNav();
+        setupSettings();
+        setupUpload();
+        setupDemoTabs();
+        renderFiles();
+        registerServiceWorker();
+    });
+
+    window.EduVibe = {
+        toast: toast,
+        renderResults: renderResults,
+        getAnalysis: function () { return state.analysis; }
+    };
+})();

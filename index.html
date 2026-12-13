@@ -3,292 +3,378 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduVibe - AI-Powered Learning Universe</title>
+    <title>EduVibe - AI-Powered Multimodal Learning Platform</title>
+    <meta name="description" content="EduVibe turns any educational material - PDFs, slides, images, video or audio - into a personalised, interactive learning experience powered by Google's Gemini models.">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="color-scheme" content="light dark">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="EduVibe - AI-Powered Multimodal Learning Platform">
+    <meta property="og:description" content="Transform any educational content into personalised, interactive learning experiences with Gemini.">
+    <meta property="og:image" content="assets/og-image.svg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://oumacavin.github.io/eduvibe-ai-learning-platform/">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="assets/icon-192.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="styles/main.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="styles/components.css">
 </head>
 <body>
-    <!-- Header -->
-    <header class="header">
-        <nav class="nav">
-            <div class="nav-brand">
-                <i class="fas fa-graduation-cap"></i>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <!-- Icon sprite: inline so the app works offline and renders without a CDN round trip -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+        <symbol id="i-cap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5L2 9z"/><path d="M6 11.5V17c0 1.6 2.7 3 6 3s6-1.4 6-3v-5.5"/></symbol>
+        <symbol id="i-rocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c3.2 2.3 5 6.3 5 10.4l-2.6 2.6H9.6L7 12.4C7 8.3 8.8 4.3 12 2z"/><circle cx="12" cy="9.5" r="2"/><path d="M9.6 15L7 17.6l.4-3M14.4 15l2.6 2.6-.4-3"/><path d="M12 18.5V22"/></symbol>
+        <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5l11 6.5-11 6.5V5.5z"/></symbol>
+        <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7.5 8.5L12 4l4.5 4.5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></symbol>
+        <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a1 1 0 011-1h5l2 2h8a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V7z"/></symbol>
+        <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></symbol>
+        <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 00-3.2 11.1V16h6.4v-1.9A6 6 0 0012 3z"/><path d="M9.5 19h5M10.5 21.5h3"/></symbol>
+        <symbol id="i-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M18.5 15.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1z"/></symbol>
+        <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0115 0"/></symbol>
+        <symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.4"/><circle cx="5" cy="18" r="2.4"/><circle cx="19" cy="18" r="2.4"/><path d="M10.4 6.8L6.6 15.8M13.6 6.8l3.8 9M7.4 18h9.2"/></symbol>
+        <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+        <symbol id="i-mobile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></symbol>
+        <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.2v.1"/></symbol>
+        <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></symbol>
+        <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4 17v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></symbol>
+        <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.4-5.7"/><path d="M20 4v5h-5"/></symbol>
+        <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></symbol>
+        <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a1 1 0 00-1 1v16a1 1 0 001 1h10a1 1 0 001-1V7l-4-4z"/><path d="M14 3v4h4M9 13h6M9 17h4"/></symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></symbol>
+    </svg>
+
+    <header class="header" id="site-header">
+        <nav class="nav" aria-label="Primary">
+            <a class="nav-brand" href="#top">
+                <svg class="icon" aria-hidden="true" width="26" height="26"><use href="#i-cap"></use></svg>
                 <span>EduVibe</span>
-            </div>
-            <div class="nav-links">
+            </a>
+
+            <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open navigation menu">
+                <svg class="icon" aria-hidden="true" width="24" height="24"><use href="#i-menu"></use></svg>
+            </button>
+
+            <div class="nav-links" id="nav-links">
                 <a href="#features">Features</a>
+                <a href="#workflow">How it works</a>
                 <a href="#demo">Demo</a>
-                <a href="#about">About</a>
-                <button class="cta-button">Get Started</button>
+                <a href="#architecture">Architecture</a>
+                <button class="nav-link-button" type="button" data-open-settings>
+                    <svg class="icon" aria-hidden="true" width="16" height="16"><use href="#i-gear"></use></svg>
+                    Settings
+                </button>
+                <a class="cta-button" href="#upload">Get started</a>
             </div>
         </nav>
     </header>
 
-    <!-- Hero Section -->
-    <section class="hero">
-        <div class="hero-content">
-            <div class="hero-text">
-                <h1>Transform Any Content Into<br><span class="gradient-text">AI-Powered Learning</span></h1>
-                <p>Upload any educational material - text, images, videos, or documents - and watch EduVibe transform it into personalized, interactive learning experiences using Gemini 3 Pro's advanced AI capabilities.</p>
-                <div class="hero-actions">
-                    <button class="primary-button" onclick="startLearning()">
-                        <i class="fas fa-rocket"></i>
-                        Start Learning Journey
-                    </button>
-                    <button class="secondary-button" onclick="showDemo()">
-                        <i class="fas fa-play"></i>
-                        Watch Demo
-                    </button>
-                </div>
-            </div>
-            <div class="hero-visual">
-                <div class="floating-card card-1">
-                    <i class="fas fa-file-text"></i>
-                    <span>Upload Content</span>
-                </div>
-                <div class="floating-card card-2">
-                    <i class="fas fa-brain"></i>
-                    <span>AI Analysis</span>
-                </div>
-                <div class="floating-card card-3">
-                    <i class="fas fa-magic"></i>
-                    <span>Transform</span>
-                </div>
-                <div class="floating-card card-4">
-                    <i class="fas fa-star"></i>
-                    <span>Learn Better</span>
-                </div>
-            </div>
-        </div>
-    </section>
+    <main id="main">
+        <span id="top"></span>
 
-    <!-- Upload Section -->
-    <section class="upload-section" id="upload">
-        <div class="container">
-            <h2>Upload Your Educational Content</h2>
-            <p>Support for PDF, images, videos, audio files, and text documents</p>
-            
-            <div class="upload-area" id="uploadArea">
-                <div class="upload-content">
-                    <i class="fas fa-cloud-upload-alt"></i>
-                    <h3>Drop your files here or click to browse</h3>
-                    <p>Maximum file size: 50MB | Supported formats: PDF, JPG, PNG, MP4, MP3, TXT, DOCX</p>
-                    <input type="file" id="fileInput" multiple accept=".pdf,.jpg,.jpeg,.png,.mp4,.mp3,.txt,.docx">
-                    <button class="upload-button" onclick="document.getElementById('fileInput').click()">
-                        <i class="fas fa-folder-open"></i>
-                        Choose Files
-                    </button>
+        <!-- Hero -->
+        <section class="hero">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <p class="eyebrow"><svg class="icon" aria-hidden="true" width="16" height="16"><use href="#i-sparkle"></use></svg> Multimodal learning, personalised by AI</p>
+                    <h1>Turn any material into an <span class="gradient-text">interactive lesson</span></h1>
+                    <p class="hero-lede">Upload a PDF, image, video or audio file. EduVibe reads it with a Gemini model, works out how you learn best, and builds a quiz, a learning path and a visual summary around the content you actually have.</p>
+                    <div class="hero-actions">
+                        <a class="primary-button" href="#upload">
+                            <svg class="icon" aria-hidden="true" width="18" height="18"><use href="#i-rocket"></use></svg>
+                            Start a learning session
+                        </a>
+                        <a class="secondary-button" href="demo.html">
+                            <svg class="icon" aria-hidden="true" width="18" height="18"><use href="#i-play"></use></svg>
+                            Explore the demo
+                        </a>
+                    </div>
+                    <ul class="hero-points">
+                        <li><svg class="icon" aria-hidden="true" width="16" height="16"><use href="#i-check"></use></svg> Runs entirely in your browser</li>
+                        <li><svg class="icon" aria-hidden="true" width="16" height="16"><use href="#i-check"></use></svg> Works offline once loaded</li>
+                        <li><svg class="icon" aria-hidden="true" width="16" height="16"><use href="#i-check"></use></svg> No account required</li>
+                    </ul>
                 </div>
-            </div>
-
-            <!-- Processing Status -->
-            <div class="processing-status" id="processingStatus" style="display: none;">
-                <div class="status-card">
-                    <div class="spinner"></div>
-                    <h3>AI is analyzing your content...</h3>
-                    <p>Using Gemini 3 Pro to understand and transform your materials</p>
-                    <div class="progress-bar">
-                        <div class="progress-fill" id="progressFill"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Learning Style Detection -->
-            <div class="learning-style-detection" id="learningStyle" style="display: none;">
-                <h3>Detecting Your Learning Style...</h3>
-                <div class="style-indicators">
-                    <div class="style-item">
-                        <i class="fas fa-eye"></i>
-                        <span>Visual Learning</span>
-                        <div class="style-bar"><div class="style-fill" style="width: 85%"></div></div>
-                    </div>
-                    <div class="style-item">
-                        <i class="fas fa-ear-listen"></i>
-                        <span>Auditory Learning</span>
-                        <div class="style-bar"><div class="style-fill" style="width: 60%"></div></div>
-                    </div>
-                    <div class="style-item">
-                        <i class="fas fa-hands"></i>
-                        <span>Kinesthetic Learning</span>
-                        <div class="style-bar"><div class="style-fill" style="width: 45%"></div></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Features Section -->
-    <section class="features" id="features">
-        <div class="container">
-            <h2>Powered by Gemini 3 Pro</h2>
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas fa-brain"></i>
-                    </div>
-                    <h3>Multimodal Understanding</h3>
-                    <p>Process text, images, videos, and audio simultaneously to create comprehensive learning experiences.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas fa-magic"></i>
-                    </div>
-                    <h3>Dynamic Content Generation</h3>
-                    <p>Generate interactive quizzes, visual summaries, and personalized learning paths automatically.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas fa-user-graduate"></i>
-                    </div>
-                    <h3>Adaptive Learning Styles</h3>
-                    <p>AI detects your learning preferences and adapts content presentation for maximum retention.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas fa-network-wired"></i>
-                    </div>
-                    <h3>Agentic Workflows</h3>
-                    <p>Advanced AI workflows that handle complex content transformation tasks autonomously.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas fa-chart-line"></i>
-                    </div>
-                    <h3>Real-time Analytics</h3>
-                    <p>Track your learning progress with detailed analytics and performance insights.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas fa-mobile-alt"></i>
-                    </div>
-                    <h3>Cross-platform Access</h3>
-                    <p>Seamless experience across desktop, tablet, and mobile devices.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Demo Preview Section -->
-    <section class="demo-preview" id="demo">
-        <div class="container">
-            <h2>See EduVibe in Action</h2>
-            <div class="demo-content">
-                <div class="demo-visual">
-                    <div class="demo-screen">
-                        <div class="demo-header">
-                            <div class="demo-tabs">
-                                <div class="demo-tab active">Original Content</div>
-                                <div class="demo-tab">AI Transformed</div>
-                                <div class="demo-tab">Interactive Quiz</div>
-                            </div>
+                <div class="hero-visual" aria-hidden="true">
+                    <div class="pipeline-card">
+                        <div class="pipeline-head">
+                            <svg class="icon" aria-hidden="true" width="18" height="18"><use href="#i-file"></use></svg>
+                            <span>lecture-notes.pdf</span>
+                            <span class="pill">PDF</span>
                         </div>
-                        <div class="demo-body">
-                            <div class="demo-content-area">
-                                <div class="original-content">
-                                    <h4>Research Paper: "Machine Learning in Education"</h4>
-                                    <p>Traditional static academic paper...</p>
+                        <div class="pipeline-steps">
+                            <div class="pipeline-step"><span class="dot"></span> Parse content</div>
+                            <div class="pipeline-step"><span class="dot"></span> Detect learning style</div>
+                            <div class="pipeline-step"><span class="dot"></span> Generate quiz and path</div>
+                        </div>
+                        <div class="pipeline-out">
+                            <div class="chip">Neural Networks</div>
+                            <div class="chip">Backpropagation</div>
+                            <div class="chip">Regularisation</div>
+                        </div>
+                    </div>
+                    <div class="floating-card card-1"><svg class="icon" aria-hidden="true" width="18" height="18"><use href="#i-upload"></use></svg><span>Upload content</span></div>
+                    <div class="floating-card card-2"><svg class="icon" aria-hidden="true" width="18" height="18"><use href="#i-bulb"></use></svg><span>AI analysis</span></div>
+                    <div class="floating-card card-3"><svg class="icon" aria-hidden="true" width="18" height="18"><use href="#i-sparkle"></use></svg><span>Personalised path</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Upload -->
+        <section class="upload-section" id="upload">
+            <div class="container">
+                <h2>Upload your material</h2>
+                <p class="section-lede">One file or several at once. Everything is analysed in your browser session.</p>
+
+                <div class="upload-area" id="uploadArea" tabindex="0" role="button"
+                     aria-describedby="uploadHelp" aria-label="Upload files: drag and drop, or activate to browse">
+                    <svg class="icon upload-icon" aria-hidden="true" width="46" height="46"><use href="#i-upload"></use></svg>
+                    <h3>Drop files here, or press Enter to browse</h3>
+                    <p id="uploadHelp">PDF, DOCX, TXT, PNG, JPG, MP4, MP3 &middot; up to 50&nbsp;MB each &middot; maximum 5 files</p>
+                    <input type="file" id="fileInput" multiple accept=".pdf,.docx,.txt,.png,.jpg,.jpeg,.mp4,.mp3" class="visually-hidden">
+                    <button class="upload-button" type="button" id="browseButton">
+                        <svg class="icon" aria-hidden="true" width="18" height="18"><use href="#i-folder"></use></svg>
+                        Choose files
+                    </button>
+                </div>
+
+                <div class="file-errors" id="fileErrors" role="alert" hidden></div>
+
+                <div class="file-list" id="fileList" aria-live="polite"></div>
+
+                <div class="upload-actions" id="uploadActions" hidden>
+                    <button class="primary-button" type="button" id="analyzeButton">
+                        <svg class="icon" aria-hidden="true" width="18" height="18"><use href="#i-sparkle"></use></svg>
+                        Analyse and build my lesson
+                    </button>
+                    <button class="secondary-button" type="button" id="clearFilesButton">Clear</button>
+                </div>
+
+                <div class="processing-panel" id="processingPanel" hidden>
+                    <div class="status-card">
+                        <div class="spinner" aria-hidden="true"></div>
+                        <h3 id="progressTitle">Analysing your material</h3>
+                        <p id="progressDetail">Preparing the request</p>
+                        <div class="progress-track" role="progressbar" aria-labelledby="progressTitle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <ol class="step-list" id="stepList"></ol>
+                        <button class="secondary-button" type="button" id="cancelButton">Cancel</button>
+                    </div>
+                </div>
+
+                <div class="learning-style" id="learningStyle" hidden>
+                    <h3>Your learning profile</h3>
+                    <div class="style-grid" id="styleGrid"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section class="features" id="features">
+            <div class="container">
+                <h2>What EduVibe does for you</h2>
+                <p class="section-lede">Six concrete outcomes, not vague promises.</p>
+                <div class="features-grid">
+                    <div class="feature-card"><div class="feature-icon"><svg class="icon" aria-hidden="true" width="22" height="22"><use href="#i-bulb"></use></svg></div><h3>Reads every format</h3><p>PDF, DOCX, plain text, images, video and audio are all analysed by a multimodal Gemini model.</p></div>
+                    <div class="feature-card"><div class="feature-icon"><svg class="icon" aria-hidden="true" width="22" height="22"><use href="#i-sparkle"></use></svg></div><h3>Builds a learning path</h3><p>Your material becomes an ordered sequence of steps with concrete objectives at every stage.</p></div>
+                    <div class="feature-card"><div class="feature-icon"><svg class="icon" aria-hidden="true" width="22" height="22"><use href="#i-user"></use></svg></div><h3>Adapts to your style</h3><p>Visual, auditory and kinesthetic preferences are detected and reflected in the lesson structure.</p></div>
+                    <div class="feature-card"><div class="feature-icon"><svg class="icon" aria-hidden="true" width="22" height="22"><use href="#i-network"></use></svg></div><h3>Explains the connections</h3><p>A concept map links the ideas in your source so structure, not just facts, is visible.</p></div>
+                    <div class="feature-card"><div class="feature-icon"><svg class="icon" aria-hidden="true" width="22" height="22"><use href="#i-chart"></use></svg></div><h3>Checks understanding</h3><p>Generated quizzes include explanations, so a wrong answer teaches rather than just scores.</p></div>
+                    <div class="feature-card"><div class="feature-icon"><svg class="icon" aria-hidden="true" width="22" height="22"><use href="#i-download"></use></svg></div><h3>Exports your notes</h3><p>Download the full analysis as a markdown study sheet you can keep and reuse offline.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Workflow -->
+        <section class="workflow-section" id="workflow">
+            <div class="container">
+                <h2>How it works</h2>
+                <p class="section-lede">Four steps, about a minute, no setup.</p>
+                <ol class="workflow-steps">
+                    <li><span class="step-num">1</span><div><h3>Add your material</h3><p>Drop in a lecture handout, a photo of a whiteboard, a recorded lesson. Multiple files are merged into one analysis.</p></div></li>
+                    <li><span class="step-num">2</span><div><h3>Analyse</h3><p>The file is sent to a Gemini model that returns a structured summary, key topics, objectives and assessment questions.</p></div></li>
+                    <li><span class="step-num">3</span><div><h3>Study the lesson</h3><p>Work through the generated path, take the quiz, and use the concept map to connect the ideas.</p></div></li>
+                    <li><span class="step-num">4</span><div><h3>Keep the notes</h3><p>Export everything as markdown. Progress is stored locally on this device so you can resume later.</p></div></li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- Demo preview -->
+        <section class="demo-preview" id="demo">
+            <div class="container">
+                <h2>See it without uploading anything</h2>
+                <p class="section-lede">The demo page ships with a full example lesson and is fully interactive.</p>
+                <div class="demo-content">
+                    <div class="demo-visual">
+                        <div class="demo-screen">
+                            <div class="demo-tabs" role="tablist" aria-label="Demo views">
+                                <button class="demo-tab active" role="tab" id="tab-original" aria-selected="true" aria-controls="panel-original" type="button">Original</button>
+                                <button class="demo-tab" role="tab" id="tab-transformed" aria-selected="false" aria-controls="panel-transformed" type="button" tabindex="-1">Transformed</button>
+                                <button class="demo-tab" role="tab" id="tab-quiz" aria-selected="false" aria-controls="panel-quiz" type="button" tabindex="-1">Quiz</button>
+                            </div>
+                            <div class="demo-body">
+                                <div class="demo-panel active" role="tabpanel" id="panel-original" aria-labelledby="tab-original">
+                                    <h4>Machine Learning in Education</h4>
+                                    <p>A static research paper: definitions, tables, references. Correct, but inert.</p>
                                 </div>
-                                <div class="transformed-content" style="display: none;">
-                                    <h4>🎯 Interactive Learning Module</h4>
-                                    <div class="interactive-elements">
-                                        <div class="concept-card">
-                                            <i class="fas fa-lightbulb"></i>
-                                            <span>Key Concept: Supervised Learning</span>
-                                        </div>
-                                        <div class="quiz-item">
-                                            <p>What is the main advantage of supervised learning?</p>
-                                            <button class="quiz-option">A) No training data needed</button>
-                                            <button class="quiz-option correct">B) Clear input-output mapping</button>
-                                            <button class="quiz-option">C) Works without algorithms</button>
-                                        </div>
-                                    </div>
+                                <div class="demo-panel" role="tabpanel" id="panel-transformed" aria-labelledby="tab-transformed" hidden>
+                                    <h4>Interactive learning module</h4>
+                                    <div class="concept-card"><svg class="icon" aria-hidden="true" width="16" height="16"><use href="#i-bulb"></use></svg><span>Key concept: supervised learning</span></div>
+                                    <div class="concept-card alt"><svg class="icon" aria-hidden="true" width="16" height="16"><use href="#i-network"></use></svg><span>Prerequisite: gradient descent</span></div>
+                                </div>
+                                <div class="demo-panel" role="tabpanel" id="panel-quiz" aria-labelledby="tab-quiz" hidden>
+                                    <h4>What is the main advantage of supervised learning?</h4>
+                                    <div class="quiz-option-static correct">B) Clear input-output mapping</div>
+                                    <div class="quiz-option-static">A) No training data needed</div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="demo-description">
-                    <h3>From Static to Dynamic</h3>
-                    <p>Watch as EduVibe transforms a traditional research paper into an engaging, interactive learning experience with AI-generated quizzes, visual summaries, and personalized content adaptation.</p>
-                    <div class="demo-stats">
-                        <div class="stat">
-                            <span class="stat-number">85%</span>
-                            <span class="stat-label">Faster Comprehension</span>
-                        </div>
-                        <div class="stat">
-                            <span class="stat-number">3x</span>
-                            <span class="stat-label">Better Retention</span>
-                        </div>
-                        <div class="stat">
-                            <span class="stat-number">90%</span>
-                            <span class="stat-label">User Satisfaction</span>
-                        </div>
+                    <div class="demo-description">
+                        <h3>From static to interactive</h3>
+                        <p>The same source material, restructured into a path you can walk, a quiz you can attempt, and a map you can read.</p>
+                        <ul class="demo-facts">
+                            <li>No build step, no server, no database</li>
+                            <li>Works from a static file host or GitHub Pages</li>
+                            <li>Installable as an app and usable offline</li>
+                        </ul>
+                        <a class="primary-button" href="demo.html"><svg class="icon" aria-hidden="true" width="18" height="18"><use href="#i-play"></use></svg>Open the interactive demo</a>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- Call to Action -->
-    <section class="cta-section">
-        <div class="container">
-            <div class="cta-content">
-                <h2>Ready to Transform Your Learning?</h2>
-                <p>Join the future of education with AI-powered personalized learning experiences.</p>
-                <div class="cta-buttons">
-                    <button class="primary-button large" onclick="startLearning()">
-                        <i class="fas fa-rocket"></i>
-                        Start Your Journey
-                    </button>
-                    <button class="secondary-button large" onclick="showFeatures()">
-                        <i class="fas fa-info-circle"></i>
-                        Learn More
-                    </button>
+        <!-- Architecture -->
+        <section class="architecture-section" id="architecture">
+            <div class="container">
+                <h2>Architecture</h2>
+                <p class="section-lede">The full system design is documented as Mermaid diagrams in the <code>docs/</code> directory.</p>
+                <div class="arch-grid" id="archGrid">
+                    <a class="arch-card" href="docs/ARCHITECTURE.md"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="#i-network"></use></svg><span>System context and containers</span></a>
+                    <a class="arch-card" href="docs/ARCHITECTURE.md"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="#i-chart"></use></svg><span>Analysis sequence and state machine</span></a>
+                    <a class="arch-card" href="docs/ARCHITECTURE.md"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="#i-shield"></use></svg><span>Security boundaries and key handling</span></a>
+                    <a class="arch-card" href="docs/ARCHITECTURE.md"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="#i-folder"></use></svg><span>Repository layout and CI/CD</span></a>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- Footer -->
+        <!-- CTA -->
+        <section class="cta-section">
+            <div class="container">
+                <div class="cta-content">
+                    <h2>Ready to build your own lesson?</h2>
+                    <p>Bring a file. Leave with a study plan.</p>
+                    <div class="cta-buttons">
+                        <a class="primary-button large" href="#upload"><svg class="icon" aria-hidden="true" width="18" height="18"><use href="#i-rocket"></use></svg>Upload material</a>
+                        <button class="secondary-button large" type="button" data-open-settings><svg class="icon" aria-hidden="true" width="18" height="18"><use href="#i-gear"></use></svg>Connect Gemini</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
     <footer class="footer">
         <div class="container">
             <div class="footer-content">
                 <div class="footer-brand">
-                    <div class="nav-brand">
-                        <i class="fas fa-graduation-cap"></i>
-                        <span>EduVibe</span>
-                    </div>
-                    <p>AI-Powered Learning Universe</p>
+                    <div class="nav-brand"><svg class="icon" aria-hidden="true" width="24" height="24"><use href="#i-cap"></use></svg><span>EduVibe</span></div>
+                    <p>AI-Powered Multimodal Learning Platform</p>
                 </div>
                 <div class="footer-links">
                     <div class="footer-section">
                         <h4>Product</h4>
                         <a href="#features">Features</a>
-                        <a href="#demo">Demo</a>
-                        <a href="#pricing">Pricing</a>
+                        <a href="#workflow">How it works</a>
+                        <a href="demo.html">Interactive demo</a>
                     </div>
                     <div class="footer-section">
-                        <h4>Company</h4>
-                        <a href="#about">About</a>
-                        <a href="#contact">Contact</a>
-                        <a href="#careers">Careers</a>
+                        <h4>Documentation</h4>
+                        <a href="docs/ARCHITECTURE.md">Architecture</a>
+                        <a href="SETUP_GUIDE.md">Setup guide</a>
+                        <a href="PROJECT_STATUS.md">Project status</a>
                     </div>
                     <div class="footer-section">
-                        <h4>Resources</h4>
-                        <a href="#docs">Documentation</a>
-                        <a href="#api">API</a>
-                        <a href="#support">Support</a>
+                        <h4>Project</h4>
+                        <a href="https://github.com/OumaCavin/eduvibe-ai-learning-platform">Source repository</a>
+                        <a href="https://github.com/OumaCavin/eduvibe-ai-learning-platform/issues">Report an issue</a>
+                        <a href="LICENSE">License</a>
                     </div>
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2025 EduVibe. Built with ❤️ using Google Gemini 3 Pro.</p>
+                <p>&copy; 2026 Cavin Otieno. Built for the Google DeepMind Gemini hackathon.</p>
             </div>
         </div>
     </footer>
 
+    <!-- Results region -->
+    <section class="results-section" id="results" hidden aria-live="polite">
+        <div class="container">
+            <div class="results-head">
+                <div>
+                    <h2>Your lesson</h2>
+                    <p class="section-lede" id="resultsSubtitle">Generated from your material</p>
+                </div>
+                <span class="mode-badge" id="modeBadge">Demo data</span>
+            </div>
+            <div id="resultsBody"></div>
+        </div>
+    </section>
+
+    <!-- Settings dialog -->
+    <div class="modal" id="settingsModal" hidden>
+        <div class="modal-backdrop" data-close-settings></div>
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+            <div class="modal-header">
+                <h2 id="settingsTitle">Gemini connection</h2>
+                <button class="icon-button" type="button" data-close-settings aria-label="Close settings">
+                    <svg class="icon" aria-hidden="true" width="22" height="22"><use href="#i-close"></use></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-lede">EduVibe can run on its built-in demo content, or against the live Gemini API with your own key.</p>
+
+                <div class="field">
+                    <label for="apiKeyInput">Gemini API key <span class="optional">optional</span></label>
+                    <div class="input-row">
+                        <input type="password" id="apiKeyInput" autocomplete="off" spellcheck="false" placeholder="AIza..." aria-describedby="apiKeyHelp">
+                        <button class="secondary-button" type="button" id="toggleKeyButton" aria-pressed="false">Show</button>
+                    </div>
+                    <p class="help" id="apiKeyHelp">The key is kept in this browser tab only (<code>sessionStorage</code>) and is cleared when the tab closes. Get a key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.</p>
+                </div>
+
+                <div class="field">
+                    <label for="modelSelect">Model</label>
+                    <select id="modelSelect" aria-describedby="modelHelp"></select>
+                    <p class="help" id="modelHelp">The previous <code>gemini-3-pro-preview</code> model has been retired by Google, so the default is the current Gemini 3 Pro release.</p>
+                </div>
+
+                <div class="notice notice-warning">
+                    <svg class="icon" aria-hidden="true" width="18" height="18"><use href="#i-alert"></use></svg>
+                    <p><strong>Client-side key warning.</strong> Google advises against shipping API keys in browser code. This project is a static, client-side app, so restrict your key in AI Studio to the Gemini API and to this site's origin before using it in public.</p>
+                </div>
+
+                <div class="modal-actions">
+                    <button class="primary-button" type="button" id="saveSettingsButton">Save settings</button>
+                    <button class="secondary-button" type="button" id="clearKeyButton">Clear key</button>
+                    <button class="secondary-button" type="button" data-close-settings>Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-region" id="toastRegion" role="status" aria-live="polite" aria-atomic="false"></div>
+
     <script src="scripts/gemini-integration.js"></script>
+    <script src="scripts/demo-data.js"></script>
     <script src="scripts/main.js"></script>
 </body>
 </html>
