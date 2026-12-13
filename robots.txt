@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://oumacavin.github.io/eduvibe-ai-learning-platform/sitemap.xml
