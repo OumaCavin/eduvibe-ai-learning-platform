@@ -1,378 +1,346 @@
-// Gemini 3 Pro API Integration for EduVibe
-// This module handles all interactions with Google Gemini 3 Pro
+// EduVibe - Gemini API integration
+// Author: Cavin Otieno (OumaCavin)
+//
+// Authentication uses the documented x-goog-api-key header rather than a
+// query string parameter, so the key never lands in URLs, browser history or
+// server access logs. See https://ai.google.dev/api for the endpoint contract.
 
-class Gemini3ProIntegration {
-    constructor(apiKey) {
-        this.apiKey = apiKey;
-        this.baseUrl = 'https://generativelanguage.googleapis.com/v1beta/models';
-        this.model = 'gemini-3-pro-preview';
-        this.maxRetries = 3;
-        this.retryDelay = 1000;
+const GEMINI_API_ROOT = "https://generativelanguage.googleapis.com/v1beta/models";
+
+const GEMINI_MODELS = [
+    { id: "gemini-3.1-pro-preview", label: "Gemini 3.1 Pro Preview - current Pro tier model" },
+    { id: "gemini-4-carbon", label: "Gemini 4 Carbon - strongest reasoning model" },
+    { id: "gemini-4-neon", label: "Gemini 4 Neon - balanced reasoning model" },
+    { id: "gemini-3.8-flash", label: "Gemini 3.8 Flash - fast, stable, multimodal" },
+    { id: "gemini-3.6-flash", label: "Gemini 3.6 Flash - stable general model" },
+    { id: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash-Lite - lowest cost" }
+];
+
+// The Gemini API caps a single request at 20 MB. Base64 encoding expands the
+// payload by roughly a third, so the app keeps the raw budget below that.
+const MAX_INLINE_BYTES = 14 * 1024 * 1024;
+
+const TEXT_EXTENSIONS = ["txt", "md", "csv", "json"];
+
+const ANALYSIS_SCHEMA = {
+    type: "OBJECT",
+    properties: {
+        contentSummary: { type: "STRING", description: "Two or three sentences summarising the material." },
+        keyTopics: { type: "ARRAY", items: { type: "STRING" } },
+        learningObjectives: { type: "ARRAY", items: { type: "STRING" } },
+        difficultyLevel: { type: "STRING", enum: ["beginner", "intermediate", "advanced"] },
+        estimatedReadingTime: { type: "INTEGER" },
+        suggestedLearningStyle: { type: "STRING", enum: ["visual", "auditory", "kinesthetic", "mixed"] },
+        styleScores: {
+            type: "OBJECT",
+            properties: {
+                visual: { type: "INTEGER" },
+                auditory: { type: "INTEGER" },
+                kinesthetic: { type: "INTEGER" }
+            }
+        },
+        learningPath: {
+            type: "ARRAY",
+            items: {
+                type: "OBJECT",
+                properties: {
+                    title: { type: "STRING" },
+                    description: { type: "STRING" }
+                },
+                required: ["title"]
+            }
+        },
+        interactiveElements: { type: "ARRAY", items: { type: "STRING" } },
+        assessmentQuestions: {
+            type: "ARRAY",
+            items: {
+                type: "OBJECT",
+                properties: {
+                    question: { type: "STRING" },
+                    options: { type: "ARRAY", items: { type: "STRING" } },
+                    correctAnswer: { type: "STRING" },
+                    explanation: { type: "STRING" }
+                },
+                required: ["question"]
+            }
+        },
+        realWorldApplications: { type: "ARRAY", items: { type: "STRING" } },
+        prerequisiteKnowledge: { type: "ARRAY", items: { type: "STRING" } }
+    },
+    required: ["contentSummary", "keyTopics", "learningPath", "assessmentQuestions"]
+};
+
+class GeminiClient {
+    constructor(apiKey, model) {
+        this.apiKey = apiKey || "";
+        this.model = model || GEMINI_MODELS[0].id;
+        this.maxAttempts = 3;
+        this.baseDelay = 900;
     }
 
-    async analyzeContent(files) {
-        const results = [];
-        
+    get hasKey() {
+        return typeof this.apiKey === "string" && this.apiKey.trim().length > 0;
+    }
+
+    async analyzeFiles(files, options) {
+        const settings = options || {};
+        const signal = settings.signal;
+        const onStep = typeof settings.onStep === "function" ? settings.onStep : function () {};
+
+        onStep("Preparing the request");
+        const parts = await this.buildParts(files);
+        const body = {
+            contents: [{ role: "user", parts: parts.parts }],
+            generationConfig: {
+                temperature: 0.4,
+                topP: 0.95,
+                maxOutputTokens: 4096,
+                responseMimeType: "application/json",
+                responseSchema: ANALYSIS_SCHEMA
+            }
+        };
+
+        onStep("Sending the material to Gemini");
+        const raw = await this.requestWithRetry(body, signal, onStep);
+        const text = this.extractText(raw);
+
+        onStep("Building your lesson");
+        return this.normalize(this.parseJson(text), parts.textLength);
+    }
+
+    async buildParts(files) {
+        const parts = [];
+        let inlineBytes = 0;
+        let textLength = 0;
+
         for (const file of files) {
-            try {
-                const analysis = await this.analyzeSingleFile(file);
-                results.push({
-                    fileName: file.name,
-                    fileType: file.type,
-                    analysis: analysis,
-                    success: true
-                });
-            } catch (error) {
-                console.error(`Error analyzing ${file.name}:`, error);
-                results.push({
-                    fileName: file.name,
-                    fileType: file.type,
-                    error: error.message,
-                    success: false
-                });
-            }
-        }
-        
-        return results;
-    }
+            const extension = (file.name.split(".").pop() || "").toLowerCase();
 
-    async analyzeSingleFile(file) {
-        let content = null;
-        let mimeType = file.type;
-
-        try {
-            // Handle different file types
-            if (mimeType.startsWith('image/')) {
-                content = await this.processImageFile(file);
-            } else if (mimeType === 'application/pdf') {
-                content = await this.processPDFFile(file);
-            } else if (mimeType.startsWith('video/')) {
-                content = await this.processVideoFile(file);
-            } else if (mimeType.startsWith('audio/')) {
-                content = await this.processAudioFile(file);
-            } else if (mimeType === 'text/plain' || mimeType === 'application/msword' || mimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
-                content = await this.processTextFile(file);
-            } else {
-                throw new Error(`Unsupported file type: ${mimeType}`);
+            if (TEXT_EXTENSIONS.indexOf(extension) !== -1) {
+                const text = await file.text();
+                textLength += text.length;
+                parts.push({ text: "Source document: " + file.name + "\n\n" + text.slice(0, 12000) });
+                continue;
             }
 
-            // Create the prompt for analysis
-            const prompt = this.createAnalysisPrompt(file.name, content);
+            if (inlineBytes + file.size > MAX_INLINE_BYTES) {
+                throw new Error(
+                    "The combined size of the selected files is too large for a single Gemini request. " +
+                    "Analyse them in smaller batches."
+                );
+            }
 
-            // Call Gemini 3 Pro API
-            const response = await this.callGeminiAPI(prompt, content, mimeType);
-
-            // Parse and structure the response
-            return this.parseAIResponse(response);
-
-        } catch (error) {
-            console.error('Error in analyzeSingleFile:', error);
-            throw error;
+            inlineBytes += file.size;
+            const base64 = await this.readAsBase64(file);
+            parts.push({ inline_data: { mime_type: file.type || "application/octet-stream", data: base64 } });
+            parts.push({ text: "The previous part is the file " + file.name + ". Treat it as educational material." });
         }
+
+        parts.push({
+            text: [
+                "Analyse the educational material above.",
+                "Return a learning analysis: a summary, key topics, learning objectives, difficulty,",
+                "estimated reading time, a suggested learning style with visual/auditory/kinesthetic scores,",
+                "an ordered learning path, suggested interactive elements, assessment questions with options,",
+                "correct answers and explanations, real world applications and prerequisite knowledge."
+            ].join(" ")
+        });
+
+        return { parts: parts, textLength: textLength };
     }
 
-    async processImageFile(file) {
-        return new Promise((resolve, reject) => {
+    readAsBase64(file) {
+        return new Promise(function (resolve, reject) {
             const reader = new FileReader();
-            reader.onload = () => {
-                const base64 = reader.result.split(',')[1];
-                resolve({
-                    type: 'image',
-                    base64: base64,
-                    mimeType: file.type
-                });
+            reader.onload = function () {
+                const result = String(reader.result || "");
+                resolve(result.indexOf(",") !== -1 ? result.split(",")[1] : result);
             };
-            reader.onerror = reject;
+            reader.onerror = function () { reject(new Error("Could not read " + file.name)); };
             reader.readAsDataURL(file);
         });
     }
 
-    async processPDFFile(file) {
-        // For PDF files, we would typically use a PDF parsing library
-        // For now, return file info for demo purposes
-        return {
-            type: 'pdf',
-            fileName: file.name,
-            fileSize: file.size,
-            mimeType: file.type
-        };
-    }
+    async requestWithRetry(body, signal, onStep) {
+        const url = GEMINI_API_ROOT + "/" + encodeURIComponent(this.model) + ":generateContent";
+        let lastError = null;
 
-    async processVideoFile(file) {
-        // For video files, we would extract frames or use video analysis
-        // For now, return file info for demo purposes
-        return {
-            type: 'video',
-            fileName: file.name,
-            fileSize: file.size,
-            mimeType: file.type,
-            duration: 'Unknown' // Would extract from video metadata
-        };
-    }
-
-    async processAudioFile(file) {
-        // For audio files, we would transcribe or analyze audio content
-        // For now, return file info for demo purposes
-        return {
-            type: 'audio',
-            fileName: file.name,
-            fileSize: file.size,
-            mimeType: file.type,
-            duration: 'Unknown' // Would extract from audio metadata
-        };
-    }
-
-    async processTextFile(file) {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => {
-                resolve({
-                    type: 'text',
-                    content: reader.result,
-                    mimeType: file.type
-                });
-            };
-            reader.onerror = reject;
-            reader.readAsText(file);
-        });
-    }
-
-    createAnalysisPrompt(fileName, content) {
-        const basePrompt = `Analyze this educational content and provide a comprehensive learning analysis in JSON format. Include:
-
-1. contentSummary: Brief overview of the material
-2. keyTopics: Array of main concepts covered
-3. learningObjectives: What students should learn
-4. difficultyLevel: beginner/intermediate/advanced
-5. estimatedReadingTime: time in minutes
-6. suggestedLearningStyle: visual/auditory/kinesthetic/mixed
-7. interactiveElements: Array of suggested interactive components
-8. assessmentQuestions: Array of quiz questions
-9. realWorldApplications: How this knowledge applies in practice
-10. prerequisiteKnowledge: What students should know first
-
-Format your response as a valid JSON object.`;
-
-        if (content.type === 'image') {
-            return `${basePrompt}
-
-This is an image file (${fileName}) containing educational content. Analyze the visual elements, text, diagrams, and any learning materials present in the image.`;
-        } else if (content.type === 'video') {
-            return `${basePrompt}
-
-This is a video file (${fileName}) containing educational content. Analyze the video content, identify key learning moments, and suggest how to make it more interactive.`;
-        } else if (content.type === 'audio') {
-            return `${basePrompt}
-
-This is an audio file (${fileName}) containing educational content. Analyze the spoken content and suggest ways to enhance the learning experience.`;
-        } else {
-            return `${basePrompt}
-
-This is a text document (${fileName}). Content: ${content.content?.substring(0, 2000)}...`;
-        }
-    }
-
-    async callGeminiAPI(prompt, content, mimeType) {
-        const url = `${this.baseUrl}/${this.model}:generateContent?key=${this.apiKey}`;
-        
-        const requestBody = {
-            contents: [{
-                parts: []
-            }],
-            generationConfig: {
-                temperature: 0.7,
-                topK: 40,
-                topP: 0.95,
-                maxOutputTokens: 2048,
+        for (let attempt = 1; attempt <= this.maxAttempts; attempt++) {
+            if (signal && signal.aborted) {
+                throw new DOMException("The analysis was cancelled.", "AbortError");
             }
-        };
 
-        // Add content based on type
-        if (content.type === 'image' && content.base64) {
-            requestBody.contents[0].parts.push({
-                inline_data: {
-                    mime_type: mimeType,
-                    data: content.base64
-                }
-            });
-            requestBody.contents[0].parts.push({
-                text: prompt
-            });
-        } else {
-            requestBody.contents[0].parts.push({
-                text: `${prompt}\n\nContent: ${content.content || JSON.stringify(content)}`
-            });
-        }
-
-        const response = await this.retryRequest(url, requestBody);
-        return response;
-    }
-
-    async retryRequest(url, requestBody) {
-        let lastError;
-        
-        for (let attempt = 1; attempt <= this.maxRetries; attempt++) {
             try {
                 const response = await fetch(url, {
-                    method: 'POST',
+                    method: "POST",
                     headers: {
-                        'Content-Type': 'application/json',
+                        "Content-Type": "application/json",
+                        "x-goog-api-key": this.apiKey
                     },
-                    body: JSON.stringify(requestBody)
+                    body: JSON.stringify(body),
+                    signal: signal || null
                 });
 
                 if (!response.ok) {
-                    const errorData = await response.json();
-                    throw new Error(`API Error: ${response.status} - ${errorData.error?.message || 'Unknown error'}`);
+                    const detail = await this.readError(response);
+                    const retryable = response.status === 429 || response.status === 500 || response.status === 503;
+                    throw new Error(detail.message, { cause: { retryable: retryable, status: response.status } });
                 }
 
-                const data = await response.json();
-                return data;
-
+                return await response.json();
             } catch (error) {
+                if (error && error.name === "AbortError") { throw error; }
                 lastError = error;
-                console.warn(`Attempt ${attempt} failed:`, error.message);
-                
-                if (attempt < this.maxRetries) {
-                    await this.delay(this.retryDelay * attempt);
+
+                const status = error && error.cause ? error.cause.status : null;
+                const retryable = error && error.cause ? error.cause.retryable : (status === 429 || status >= 500);
+
+                if (attempt < this.maxAttempts && retryable) {
+                    const wait = this.baseDelay * attempt + Math.floor(Math.random() * 400);
+                    onStep("Gemini is busy, retrying in " + Math.ceil(wait / 1000) + "s");
+                    await this.delay(wait, signal);
+                    continue;
                 }
+
+                throw error;
             }
         }
-        
-        throw lastError;
+
+        throw lastError || new Error("The request to Gemini failed.");
     }
 
-    delay(ms) {
-        return new Promise(resolve => setTimeout(resolve, ms));
-    }
-
-    parseAIResponse(response) {
+    async readError(response) {
+        let message = "Gemini returned HTTP " + response.status + ".";
         try {
-            const text = response.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (!text) {
-                throw new Error('No response text from AI');
+            const body = await response.json();
+            if (body && body.error && body.error.message) {
+                message = body.error.message;
             }
-
-            // Extract JSON from the response (in case AI includes additional text)
-            const jsonMatch = text.match(/\{[\s\S]*\}/);
-            const jsonString = jsonMatch ? jsonMatch[0] : text;
-            
-            const parsed = JSON.parse(jsonString);
-            
-            // Validate and normalize the response
-            return {
-                contentSummary: parsed.contentSummary || 'No summary available',
-                keyTopics: Array.isArray(parsed.keyTopics) ? parsed.keyTopics : [],
-                learningObjectives: Array.isArray(parsed.learningObjectives) ? parsed.learningObjectives : [],
-                difficultyLevel: parsed.difficultyLevel || 'intermediate',
-                estimatedReadingTime: parsed.estimatedReadingTime || 10,
-                suggestedLearningStyle: parsed.suggestedLearningStyle || 'mixed',
-                interactiveElements: Array.isArray(parsed.interactiveElements) ? parsed.interactiveElements : [],
-                assessmentQuestions: this.parseAssessmentQuestions(parsed.assessmentQuestions || []),
-                realWorldApplications: Array.isArray(parsed.realWorldApplications) ? parsed.realWorldApplications : [],
-                prerequisiteKnowledge: Array.isArray(parsed.prerequisiteKnowledge) ? parsed.prerequisiteKnowledge : [],
-                rawResponse: text
-            };
-
         } catch (error) {
-            console.error('Error parsing AI response:', error);
-            console.log('Raw response:', response);
-            
-            // Return fallback analysis
-            return {
-                contentSummary: 'Unable to parse content summary',
-                keyTopics: ['Analysis failed'],
-                learningObjectives: ['Review content manually'],
-                difficultyLevel: 'unknown',
-                estimatedReadingTime: 0,
-                suggestedLearningStyle: 'mixed',
-                interactiveElements: ['Manual review required'],
-                assessmentQuestions: [],
-                realWorldApplications: [],
-                prerequisiteKnowledge: [],
-                rawResponse: JSON.stringify(response)
-            };
+            message = "Gemini returned HTTP " + response.status + ".";
+        }
+        return { message: message };
+    }
+
+    extractText(raw) {
+        const candidates = raw && raw.candidates ? raw.candidates : [];
+        for (const candidate of candidates) {
+            const content = candidate.content || candidate;
+            const parts = content.parts || [];
+            for (const part of parts) {
+                if (part.text) { return part.text; }
+            }
+        }
+        if (raw && raw.output_text) { return raw.output_text; }
+        throw new Error("Gemini returned no text content.");
+    }
+
+    parseJson(text) {
+        let cleaned = String(text || "").trim();
+        cleaned = cleaned.replace(/^[```]jsons*/i, "").replace(/[```]$/, "").trim();
+        const start = cleaned.indexOf("{");
+        const end = cleaned.lastIndexOf("}");
+        if (start !== -1 && end > start) {
+            cleaned = cleaned.slice(start, end + 1);
+        }
+        try {
+            return JSON.parse(cleaned);
+        } catch (error) {
+            throw new Error("The analysis response was not valid JSON.");
         }
     }
 
-    parseAssessmentQuestions(questions) {
-        if (!Array.isArray(questions)) return [];
+    normalize(parsed, textLength) {
+        const source = parsed || {};
+        const styleScores = source.styleScores || {};
+        const questions = Array.isArray(source.assessmentQuestions) ? source.assessmentQuestions : [];
 
-        return questions.map((q, index) => {
-            if (typeof q === 'string') {
+        const analysis = {
+            source: "live",
+            model: this.model,
+            contentSummary: source.contentSummary || "No summary was returned for this material.",
+            keyTopics: this.toStringArray(source.keyTopics),
+            learningObjectives: this.toStringArray(source.learningObjectives),
+            difficultyLevel: ["beginner", "intermediate", "advanced"].indexOf(source.difficultyLevel) !== -1
+                ? source.difficultyLevel
+                : "intermediate",
+            estimatedReadingTime: Number(source.estimatedReadingTime) || (textLength ? Math.ceil(textLength / 900) : 10),
+            suggestedLearningStyle: source.suggestedLearningStyle || "mixed",
+            styleScores: {
+                visual: this.toPercent(styleScores.visual),
+                auditory: this.toPercent(styleScores.auditory),
+                kinesthetic: this.toPercent(styleScores.kinesthetic)
+            },
+            learningPath: this.normalizePath(source.learningPath),
+            interactiveElements: this.toStringArray(source.interactiveElements),
+            assessmentQuestions: questions.map(function (question, index) {
                 return {
                     id: index + 1,
-                    question: q,
-                    type: 'multiple-choice',
-                    options: ['Option A', 'Option B', 'Option C', 'Option D'],
-                    correctAnswer: 'Option A',
-                    explanation: 'Explanation would be provided here'
+                    question: question.question || "Question " + (index + 1),
+                    options: Array.isArray(question.options) ? question.options : [],
+                    correctAnswer: question.correctAnswer || "",
+                    explanation: question.explanation || ""
                 };
+            }).filter(function (question) { return question.options.length > 0; }),
+            realWorldApplications: this.toStringArray(source.realWorldApplications),
+            prerequisiteKnowledge: this.toStringArray(source.prerequisiteKnowledge)
+        };
+
+        if (analysis.styleScores.visual + analysis.styleScores.auditory + analysis.styleScores.kinesthetic === 0) {
+            analysis.styleScores = { visual: 70, auditory: 55, kinesthetic: 45 };
+        }
+
+        return analysis;
+    }
+
+    normalizePath(path) {
+        const list = Array.isArray(path) ? path : [];
+        const mapped = list.map(function (step) {
+            if (typeof step === "string") {
+                return { title: step, description: "" };
             }
-            
-            return {
-                id: index + 1,
-                question: q.question || 'Question not available',
-                type: q.type || 'multiple-choice',
-                options: Array.isArray(q.options) ? q.options : [],
-                correctAnswer: q.correctAnswer || '',
-                explanation: q.explanation || ''
-            };
+            return { title: step.title || "Next step", description: step.description || "" };
         });
+        if (mapped.length > 0) { return mapped; }
+        return [
+            { title: "Orient yourself", description: "Skim the source material and note the headings." },
+            { title: "Work through the core ideas", description: "Read the main sections and pause to restate each idea in your own words." },
+            { title: "Check your understanding", description: "Answer the generated questions and revisit the explanations you missed." },
+            { title: "Apply it", description: "Use the real world applications to connect the material to something you already do." }
+        ];
     }
 
-    // Generate learning content based on analysis
-    async generateLearningContent(analysis, userPreferences = {}) {
-        const prompt = `Based on this educational content analysis, create an engaging, personalized learning experience:
-
-Analysis: ${JSON.stringify(analysis)}
-User Preferences: ${JSON.stringify(userPreferences)}
-
-Generate:
-1. A personalized learning path with steps
-2. Interactive elements (quizzes, activities, visualizations)
-3. Progress tracking suggestions
-4. Adaptive difficulty adjustments
-5. Multi-modal content recommendations
-
-Focus on making the content engaging and effective for ${analysis.suggestedLearningStyle} learners.`;
-
-        try {
-            const response = await this.callGeminiAPI(prompt, { type: 'text', content: analysis.contentSummary }, 'text/plain');
-            return this.parseAIResponse(response);
-        } catch (error) {
-            console.error('Error generating learning content:', error);
-            throw error;
-        }
+    toStringArray(value) {
+        if (!Array.isArray(value)) { return []; }
+        return value.filter(function (item) { return typeof item === "string" && item.trim().length > 0; });
     }
 
-    // Create interactive quiz from content
-    async generateQuiz(analysis, questionCount = 5) {
-        const prompt = `Create ${questionCount} engaging quiz questions based on this educational content:
+    toPercent(value) {
+        const number = Number(value);
+        if (!isFinite(number) || number <= 0) { return 0; }
+        if (number <= 1) { return Math.round(number * 100); }
+        return Math.min(100, Math.round(number));
+    }
 
-Content Analysis: ${JSON.stringify(analysis)}
-
-Generate questions that:
-- Test understanding of key concepts
-- Include varied question types
-- Provide educational explanations
-- Match the difficulty level: ${analysis.difficultyLevel}
-
-Format as JSON array with: question, options (4 choices), correctAnswer, explanation`;
-
-        try {
-            const response = await this.callGeminiAPI(prompt, { type: 'text', content: analysis.contentSummary }, 'text/plain');
-            return this.parseAssessmentQuestions(response.candidates?.[0]?.content?.parts?.[0]?.text);
-        } catch (error) {
-            console.error('Error generating quiz:', error);
-            throw error;
-        }
+    delay(ms, signal) {
+        return new Promise(function (resolve, reject) {
+            const timer = setTimeout(function () {
+                if (signal) { signal.removeEventListener("abort", onAbort); }
+                resolve();
+            }, ms);
+            function onAbort() {
+                clearTimeout(timer);
+                reject(new DOMException("The analysis was cancelled.", "AbortError"));
+            }
+            if (signal) {
+                if (signal.aborted) { onAbort(); return; }
+                signal.addEventListener("abort", onAbort);
+            }
+        });
     }
 }
 
-// Export for use in other modules
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = Gemini3ProIntegration;
-} else {
-    window.Gemini3ProIntegration = Gemini3ProIntegration;
+if (typeof window !== "undefined") {
+    window.GeminiClient = GeminiClient;
+    window.GEMINI_MODELS = GEMINI_MODELS;
 }
