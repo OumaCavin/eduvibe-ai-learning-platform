@@ -1,33 +1,61 @@
-# EduVibe: AI-Powered Multimodal Learning Universe
+# EduVibe: AI-Powered Multimodal Learning Platform
 
-## Project Summary
+## Project summary
 
-EduVibe revolutionizes education by transforming any educational content (text, images, videos, PDFs, audio) into personalized, interactive learning experiences using Google Gemini 3 Pro's advanced multimodal AI capabilities. Our platform automatically detects learning styles and creates adaptive content that maximizes comprehension and retention.
+EduVibe turns any educational material into a personalised, interactive lesson. A learner
+drops in a PDF, an image, a video or an audio file and the platform analyses it with
+Google's Gemini API, works out how they learn best, and assembles the source into a
+learning path, a concept map, a quiz with explanations and an exportable study sheet.
+The whole application is static, so it runs from GitHub Pages, installs as an app and
+keeps working offline.
 
-## Technical Implementation
+## Technical implementation
 
-Built with modern web technologies (HTML5, CSS3, JavaScript) and integrated with Gemini 3 Pro API, EduVibe implements a sophisticated content processing pipeline that handles multiple file formats simultaneously. The system uses advanced natural language processing and computer vision to analyze educational materials, extract key concepts, and generate interactive learning elements.
+EduVibe is built with HTML5, CSS3 and vanilla JavaScript, with no framework, no server
+and no database. Uploads are validated in the browser, converted into inline multimodal
+parts and sent to the Gemini `generateContent` endpoint. The request asks for
+`application/json` output against a JSON schema, which guarantees that topics,
+learning objectives, a learning path and assessment questions arrive in a predictable
+shape. The client authenticates with the `x-goog-api-key` header so the key never
+appears in a URL, retries rate limited requests with exponential backoff, and falls back
+to a bundled sample lesson when no key is configured.
 
-## Key Innovations
+## Key innovations
 
-1. **Multimodal Content Analysis**: Processes diverse content types (text, images, videos, audio) using Gemini 3 Pro's state-of-the-art multimodal understanding
-2. **Adaptive Learning Styles**: AI-powered detection and adaptation to visual, auditory, and kinesthetic learning preferences  
-3. **Dynamic Content Generation**: Creates interactive quizzes, concept maps, visual summaries, and personalized learning paths automatically
-4. **Real-time Personalization**: Adjusts difficulty and presentation based on user performance and feedback
-5. **Cross-platform Accessibility**: Responsive design ensuring seamless experience across desktop, tablet, and mobile devices
+1. **Multimodal analysis** - documents, images, video and audio are all read by a
+   multimodal model, so a photograph of a whiteboard works as well as a lecture handout.
+2. **Structured lesson generation** - a schema constrained response means the platform
+   always receives an objective, a path, a style profile and assessable questions
+   instead of free form prose.
+3. **Adaptive learning style** - the analysis returns visual, auditory and kinesthetic
+   scores that shape how the lesson is presented.
+4. **Explanations, not just scores** - every generated question carries an explanation,
+   so a wrong answer teaches.
+5. **Accessible and offline** - the interface is built against WCAG 2.2 AA, and a
+   service worker keeps the application usable without a connection.
 
-## Impact & Utility
+## Impact and utility
 
-EduVibe addresses critical educational challenges by democratizing access to personalized learning. Our platform reduces content preparation time by 80% while improving learning outcomes through AI-driven customization. The system supports K-12 education, higher learning, corporate training, and self-directed learning, making quality education accessible to diverse learners regardless of their preferred learning style or technical background.
+EduVibe is designed for self directed learners, educators preparing material, and
+corporate training teams who need a fast first draft of a lesson from source documents.
+Because it runs entirely in the browser, a school can deploy it on static hosting at no
+infrastructure cost, and a learner can install it and study without a connection.
+Exported study notes make the output usable outside the platform.
 
-## Gemini 3 Pro Integration
+## Gemini integration
 
-Leveraged Gemini 3 Pro's advanced reasoning capabilities for complex content analysis, multimodal understanding for processing diverse file types, and agentic workflows for automated content transformation. The AI generates personalized learning experiences by analyzing educational content and creating tailored interactive elements that adapt to individual learning needs.
+The platform uses the Gemini API for multimodal understanding and structured generation.
+Content analysis, learning path construction and question writing are all performed by
+the model, with the client handling authentication, retries, size limits and validation
+of the returned JSON.
 
-## Future Scalability
+## Future scalability
 
-The platform is designed for enterprise-level deployment with robust API integration, scalable architecture, and comprehensive analytics. EduVibe represents the future of AI-powered education, combining cutting-edge technology with pedagogical best practices to create truly personalized learning experiences at scale.
+The architecture is deliberately split so that the analysis pipeline can move behind a
+server side proxy without touching the interface: the key would then stay on the
+server, progress could synchronise across devices, and a classroom view could be added
+for educators. The static core means none of these steps require a rewrite.
 
 ---
 
-*Built for the Google DeepMind Gemini 3 Pro AI Studio Hackathon*
+*Built by Cavin Otieno for the Google DeepMind Gemini hackathon.*

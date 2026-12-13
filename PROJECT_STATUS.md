@@ -1,170 +1,90 @@
-# EduVibe Project Status Report
+# EduVibe project status
 
-## 🎯 Project Overview
+**Project**: EduVibe - AI-Powered Multimodal Learning Platform
+**Repository**: <https://github.com/OumaCavin/eduvibe-ai-learning-platform>
+**Live site**: <https://oumacavin.github.io/eduvibe-ai-learning-platform/>
+**Author**: Cavin Otieno (OumaCavin)
+**License**: MIT
+**Status**: Public release, deployed through GitHub Pages
 
-**Project Name**: EduVibe - AI-Powered Multimodal Learning Universe  
-**Repository**: https://github.com/OumaCavin/eduvibe-ai-learning-platform  
-**Competition**: Google DeepMind - Vibe Code with Gemini 3 Pro in AI Studio  
-**Status**: ✅ Core Development Complete, Ready for Demo & Submission
+## What is shipped
 
-## 📊 Development Progress
+### Platform
 
-### ✅ Completed Features (100%)
+- [x] **Static single page application** - HTML, CSS and vanilla JavaScript, no framework and no server
+- [x] **Responsive interface** - a mobile navigation panel replaces the previous hidden menu, and every section reflows for small screens
+- [x] **Drag and drop and keyboard upload** - the drop zone responds to Enter and Space as well as pointer input
+- [x] **Per file validation** - unsupported formats, oversized files and the five file limit are reported with a reason
+- [x] **File preview list** - selected files are listed with size and type and can be removed individually
+- [x] **Cancellable analysis** - the progress panel exposes a cancel control that aborts the in flight request
+- [x] **Progress reporting** - a named step list, a determinate progress bar and live region announcements
+- [x] **Results view** - summary, key topics, learning path, quiz with explanations, applications and prerequisites
+- [x] **Export** - the analysis downloads as a markdown study sheet
+- [x] **Local progress** - sessions and best quiz scores persist on the device
 
-#### Core Platform
-- [x] **Responsive Web Application**: Modern, professional UI with smooth animations
-- [x] **File Upload System**: Drag-and-drop with support for PDF, images, videos, audio, text
-- [x] **Gemini 3 Pro Integration**: Complete API integration with multimodal processing
-- [x] **Content Analysis Pipeline**: AI-powered educational content understanding
-- [x] **Learning Style Detection**: Automatic adaptation to visual/auditory/kinesthetic learners
+### Intelligence
 
-#### AI-Powered Features
-- [x] **Multimodal Content Processing**: Handles text, images, videos, audio, documents
-- [x] **Interactive Element Generation**: Creates quizzes, concept maps, visual summaries
-- [x] **Personalized Learning Paths**: AI-curated progression based on content analysis
-- [x] **Real-time Adaptation**: Dynamic content modification based on user performance
+- [x] **Gemini REST integration** - the request is sent to the `generateContent` endpoint
+- [x] **Header authentication** - the key travels in `x-goog-api-key`, never in a URL
+- [x] **Schema constrained output** - `responseMimeType` and `responseSchema` guarantee a parseable JSON analysis
+- [x] **Current model identifiers** - the retired `gemini-3-pro-preview` was replaced with the live model list
+- [x] **Retry with backoff** - rate limits and server errors are retried up to three times
+- [x] **Request size guard** - the 20 MB inline limit is checked before the request is sent
+- [x] **Demo fallback** - the bundled sample analysis is used when no key is configured or a request fails
 
-#### Demo & Showcase
-- [x] **Interactive Demo Page**: Complete demonstration of platform capabilities
-- [x] **Concept Mapping**: Visual representation of learning connections
-- [x] **Dynamic Quiz System**: AI-generated questions with explanations
-- [x] **Progress Tracking**: Comprehensive analytics and performance metrics
+### Experience
 
-#### Technical Excellence
-- [x] **Error Handling**: Robust error management and fallback systems
-- [x] **Demo Mode**: Fully functional without API key for testing
-- [x] **Cross-platform**: Responsive design for all device types
-- [x] **Performance Optimized**: Fast loading and smooth interactions
+- [x] **WCAG 2.2 AA orientation** - skip link, visible focus, labelled controls, live regions, keyboard dialog handling and reduced motion support
+- [x] **Dark mode** - the palette follows the operating system preference
+- [x] **Inline icon set** - SVG symbols replace the icon font CDN, removing a render blocking request
+- [x] **Installable** - a web app manifest and a service worker make the site installable and usable offline
 
-## 🏆 Hackathon Alignment
+### Delivery
 
-### Judging Criteria Match
+- [x] **Public repository** - GitHub Pages is available on public repositories under the free plan
+- [x] **Deployment workflow** - validation, build and publish run on every push to `main`
+- [x] **Quality workflow** - the repository rules run on every push and pull request
+- [x] **Diagram suite** - twenty one Mermaid diagrams in `docs/`, indexed by [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- [x] **Search and error pages** - `robots.txt`, `sitemap.xml` and a custom `404.html`
 
-**Impact (40%)**: ✅ **EXCELLENT**
-- Solves real educational problems: content accessibility, personalized learning, style adaptation
-- Democratizes education through AI-powered personalization
-- Addresses diverse learning needs and accessibility requirements
+## Repository layout
 
-**Technical Depth & Execution (30%)**: ✅ **EXCELLENT**  
-- Leverages Gemini 3 Pro's advanced multimodal capabilities
-- Sophisticated content processing pipeline
-- Real AI integration with proper error handling
-- Production-ready code architecture
-
-**Creativity (20%)**: ✅ **EXCELLENT**
-- Novel approach to content transformation (static → interactive)
-- Innovative learning style detection and adaptation
-- Unique multimodal content generation system
-- Creative use of AI for educational enhancement
-
-**Presentation Quality (10%)**: ✅ **READY**
-- Professional UI/UX design
-- Comprehensive demo showcasing all features
-- Clear project documentation and roadmap
-- Engaging visual design and smooth interactions
-
-## 📁 Project Structure
-
-```
-eduvibe-ai-learning-platform/
-├── index.html              # Main application interface
-├── demo.html               # Interactive demonstration page
-├── KAGGLE_WRITEUP.md       # Competition submission writeup
-├── README.md               # Comprehensive project documentation
-├── package.json            # Project configuration
-├── .env.example            # Environment variables template
-├── .gitignore              # Git ignore rules
-├── styles/
-│   └── main.css           # Complete styling system
-└── scripts/
-    ├── main.js            # Core application logic
-    └── gemini-integration.js  # Gemini 3 Pro API integration
+```mermaid
+flowchart TD
+    ROOT["eduvibe-ai-learning-platform"]
+    ROOT --> HTML["index.html - landing page, upload workflow and results"]
+    ROOT --> DEMOPAGE["demo.html - interactive sample lesson"]
+    ROOT --> NOTFOUND["404.html - custom error page"]
+    ROOT --> STYLES["styles"]
+    STYLES --> MAINCSS["main.css - base tokens, layout and sections"]
+    STYLES --> COMPCSS["components.css - upload, results, quiz, dialogs"]
+    ROOT --> SCRIPTS["scripts"]
+    SCRIPTS --> MAINJS["main.js - application controller"]
+    SCRIPTS --> GEMJS["gemini-integration.js - Gemini client"]
+    SCRIPTS --> DEMOJS["demo-data.js - sample analysis content"]
+    ROOT --> DOCS["docs"]
+    DOCS --> ARCH["ARCHITECTURE.md - diagram index"]
+    ROOT --> ASSETS["assets - icons and social image"]
+    ROOT --> CONFIG["package.json, manifest.webmanifest, sw.js, robots.txt, sitemap.xml, LICENSE"]
 ```
 
-## 🚀 Key Innovations
+## Honest limitations
 
-### 1. **Multimodal Content Transformation**
-- Converts any educational content type into interactive experiences
-- Processes text, images, videos, audio, and documents seamlessly
-- Uses AI to understand context and generate appropriate learning elements
+These are known and deliberate, not oversights:
 
-### 2. **Adaptive Learning Intelligence** 
-- Automatically detects optimal learning styles (visual/auditory/kinesthetic)
-- Adapts content presentation for maximum comprehension
-- Personalizes learning paths based on individual performance
+1. **The API key is browser side.** Google advises against it. The key is scoped to the
+   tab, and the settings dialog explains the mitigation. A server side proxy is the
+   correct long term answer and is the first item on the roadmap.
+2. **Document parsing is delegated to the model.** PDFs, DOCX, video and audio are sent
+   as inline media rather than parsed locally, which keeps the app dependency free but
+   means large files need splitting into batches.
+3. **Progress is per device.** Progress lives in `localStorage`, so it does not follow
+   the learner to another machine.
+4. **There is no account system.** Anyone with the URL can use the app.
 
-### 3. **Dynamic Content Generation**
-- Creates interactive quizzes tailored to content
-- Generates visual summaries and concept maps
-- Produces audio explanations and hands-on activities
+## Next steps
 
-### 4. **Real-world Educational Impact**
-- Reduces content preparation time by 80%
-- Improves learning outcomes through personalization
-- Makes quality education accessible to diverse learners
-
-## 🎬 Demo Strategy
-
-### Primary Demo Flow
-1. **Landing Page**: Showcase professional design and key features
-2. **File Upload**: Demonstrate drag-and-drop with sample educational content
-3. **AI Processing**: Show real-time analysis using Gemini 3 Pro
-4. **Learning Interface**: Present personalized interactive experience
-5. **Demo Page**: Full interactive showcase of all capabilities
-
-### Supporting Materials
-- **2-minute Video**: Professional demonstration of key features
-- **Live Demo**: Fully functional web application
-- **Technical Writeup**: Comprehensive project documentation
-- **GitHub Repository**: Complete source code and documentation
-
-## 📈 Success Metrics
-
-### Technical Achievements
-- ✅ **100% Functional**: All core features implemented and tested
-- ✅ **AI Integration**: Real Gemini 3 Pro API integration with fallback
-- ✅ **Professional Quality**: Production-ready code and design
-- ✅ **Cross-platform**: Works seamlessly on all devices
-
-### Educational Impact
-- ✅ **Accessibility**: Supports multiple learning styles and abilities
-- ✅ **Efficiency**: Dramatically reduces content preparation time
-- ✅ **Effectiveness**: Improves learning outcomes through personalization
-- ✅ **Scalability**: Enterprise-ready architecture for large deployments
-
-## 🎯 Next Steps
-
-### Immediate (Next 24 hours)
-- [ ] **Video Production**: Create 2-minute engaging demo video
-- [ ] **Final Testing**: Comprehensive testing of all features
-- [ ] **Documentation**: Polish all documentation and README
-- [ ] **Submission Preparation**: Prepare final Kaggle submission
-
-### Short-term (Hackathon Deadline)
-- [ ] **Kaggle Submission**: Submit writeup, video, and app link
-- [ ] **Community Engagement**: Share demo and gather feedback
-- [ ] **Performance Optimization**: Final speed and stability improvements
-
-### Long-term (Post-hackathon)
-- [ ] **Production Deployment**: Deploy to production environment
-- [ ] **User Testing**: Conduct comprehensive user experience testing
-- [ ] **Feature Enhancement**: Add advanced analytics and collaboration features
-- [ ] **Market Launch**: Prepare for educational market deployment
-
-## 🏅 Competitive Advantages
-
-1. **Technical Innovation**: First comprehensive multimodal learning platform using Gemini 3 Pro
-2. **Real-world Impact**: Addresses genuine educational challenges with measurable benefits
-3. **User Experience**: Intuitive interface requiring no training or technical knowledge
-4. **Scalability**: Enterprise-ready architecture for educational institutions
-5. **Completeness**: Full-featured solution from content upload to personalized learning
-
-## 🎉 Project Status: READY FOR SUBMISSION
-
-EduVibe is a complete, innovative, and impactful AI-powered learning platform that showcases the full potential of Google Gemini 3 Pro. The project successfully combines technical excellence with real-world educational value, creating a compelling submission for the hackathon.
-
-**Recommendation**: Proceed with video production and final submission preparation immediately.
-
----
-
-*Project completed by OumaCavin for the Google DeepMind Gemini 3 Pro AI Studio Hackathon*
+- [ ] Server side proxy so the key never reaches the browser
+- [ ] Progress synchronisation across devices
+- [ ] Source material library with spaced repetition
+- [ ] Classroom view for educators

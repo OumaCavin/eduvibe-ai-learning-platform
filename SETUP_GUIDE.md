@@ -1,128 +1,106 @@
-# EduVibe Setup Guide
+# EduVibe setup guide
 
-## Quick Start
+## Run it locally
 
-### Option 1: Direct Browser Access
-1. Open `index.html` in any modern web browser
-2. The application will run in demo mode without any setup
-3. Try the demo at `demo.html` for interactive showcase
-
-### Option 2: Local Server (Recommended)
 ```bash
-# Install a simple HTTP server
-npm install -g live-server
-
-# Navigate to project directory
+git clone https://github.com/OumaCavin/eduvibe-ai-learning-platform.git
 cd eduvibe-ai-learning-platform
 
-# Start the server
-live-server
-
-# Or use Python
-python -m http.server 8000
-
-# Access at http://localhost:8000
+npm install          # optional, only needed for the local server helpers
+npm run dev          # live reload server on http://localhost:8080
 ```
 
-### Option 3: With Gemini 3 Pro API
-1. Get your API key from [Google AI Studio](https://aistudio.google.com)
-2. Create `.env` file:
+Any static server works. The application is plain files, so this is enough:
+
 ```bash
-cp .env.example .env
-```
-3. Add your API key to `.env`:
-```bash
-GEMINI_API_KEY=your_actual_api_key_here
-```
-4. Open browser developer console and set the API key:
-```javascript
-localStorage.setItem('gemini_api_key', 'your_api_key_here');
+python3 -m http.server 8080
+npx serve . -l 8080
 ```
 
-## File Upload Support
+Opening `index.html` directly from the file system also works, but the service worker
+and the install prompt need `http` or `https`.
 
-### Supported Formats
-- **Documents**: PDF, DOCX, TXT
-- **Images**: JPG, JPEG, PNG
-- **Videos**: MP4
-- **Audio**: MP3
-- **Max Size**: 50MB per file
+## Use the live Gemini API
 
-### Demo Content
-For testing without files, try:
-- Upload any educational PDF or document
-- Use the demo page for interactive showcase
-- Check browser console for AI analysis logs
+1. Create a key in [Google AI Studio](https://aistudio.google.com/apikey).
+2. In the application, open **Settings**.
+3. Paste the key, pick a model and save.
 
-## Features Overview
+The key is stored in `sessionStorage`, so it lives for the current tab only and
+disappears when the tab closes. It is sent in the `x-goog-api-key` header.
 
-### Main Application (`index.html`)
-- File upload with drag-and-drop
-- Real-time AI processing simulation
-- Learning style detection
-- Interactive results interface
+### Restrict the key before using it publicly
 
-### Demo Application (`demo.html`)
-- Pre-loaded educational content
-- Interactive concept maps
-- Dynamic quiz generation
-- Progress tracking simulation
+Google advises against exposing API keys in client side code. If you deploy this
+project publicly, restrict the key in AI Studio:
+
+1. Open the **API Keys** page and add restrictions to the key.
+2. Choose **Restrict to Gemini API only**.
+3. Add an application restriction for the deployment origin.
+
+### Models
+
+| Model | Notes |
+| --- | --- |
+| `gemini-3.1-pro-preview` | Default, current Pro tier model |
+| `gemini-4-carbon` | Strongest reasoning model |
+| `gemini-4-neon` | Balanced reasoning model |
+| `gemini-3.8-flash` | Fast and stable |
+| `gemini-3.6-flash` | Stable general purpose |
+| `gemini-3.5-flash-lite` | Lowest cost |
+
+The previously used `gemini-3-pro-preview` identifier has been retired by Google, so it
+is no longer offered.
+
+### Limits
+
+- One request carries at most 20 MB of inline media, so batches of large files are
+  split by the client.
+- Rate limits are applied per project and per model tier, and are visible in AI Studio.
+
+## Supported files
+
+| Type | Extensions |
+| --- | --- |
+| Documents | `.pdf`, `.docx`, `.txt`, `.md` |
+| Images | `.png`, `.jpg`, `.jpeg` |
+| Video | `.mp4` |
+| Audio | `.mp3` |
+
+Maximum 50 MB per file and five files per session.
+
+## Project commands
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Live reload server on port 8080 |
+| `npm start` | Static server on port 8080 |
+| `npm run build` | Assemble the published site into `dist/` |
+| `npm run validate` | Check the naming, language, diagram and link rules |
 
 ## Troubleshooting
 
-### Common Issues
-1. **File Upload Not Working**: Check browser console for errors
-2. **AI Analysis Failing**: Verify API key or use demo mode
-3. **Styling Issues**: Ensure CSS file is properly linked
-4. **JavaScript Errors**: Check browser developer console
+| Symptom | Cause and fix |
+| --- | --- |
+| The analysis never finishes | The key is invalid or the request keeps failing. Open the browser console, check the error and confirm the key works in AI Studio |
+| `Failed to fetch` | The browser blocked the request. Check the console and confirm the API endpoint is reachable |
+| The key is missing after a refresh | Expected. The key lives in `sessionStorage` and is cleared with the tab |
+| The diagram is not rendering | Check that the `.mmd` file starts with a Mermaid keyword and has no code fence |
+| The deployment workflow fails | The validation job runs first. Read its output, it names the file and the rule that failed |
 
-### Browser Compatibility
-- Chrome 80+
-- Firefox 75+
-- Safari 13+
-- Edge 80+
+## Repository layout
 
-## Development
-
-### File Structure
+```mermaid
+flowchart TD
+    ROOT["eduvibe-ai-learning-platform"]
+    ROOT --> HTML["index.html"]
+    ROOT --> DEMOPAGE["demo.html"]
+    ROOT --> SCRIPTS["scripts"]
+    SCRIPTS --> MAINJS["main.js"]
+    SCRIPTS --> GEMJS["gemini-integration.js"]
+    ROOT --> STYLES["styles"]
+    ROOT --> DOCS["docs"]
+    DOCS --> ARCH["ARCHITECTURE.md"]
+    ROOT --> BUILD["scripts/build.js - assembles dist/"]
+    ROOT --> CHECK["scripts/validate-repo.js - enforces the repository rules"]
 ```
-eduvibe-ai-learning-platform/
-├── index.html              # Main application
-├── demo.html               # Interactive demo
-├── styles/main.css         # Complete styling
-├── scripts/
-│   ├── main.js            # Core logic
-│   └── gemini-integration.js  # AI integration
-└── README.md              # Project documentation
-```
-
-### Key Components
-- **Upload System**: Handles multiple file types with validation
-- **AI Integration**: Gemini 3 Pro API for content analysis
-- **Learning Interface**: Personalized educational experience
-- **Demo Mode**: Fully functional without API requirements
-
-## API Integration
-
-### Gemini 3 Pro Setup
-1. Visit [Google AI Studio](https://aistudio.google.com)
-2. Create API key for Gemini 3 Pro
-3. Add key to localStorage or environment variables
-4. Test with sample educational content
-
-### Rate Limits
-- Free tier: 500 requests per day
-- Paid tier: Subject to your plan limits
-- Demo mode: Unlimited for testing
-
-## Support
-
-For issues or questions:
-1. Check browser console for error messages
-2. Verify file formats and sizes
-3. Test in demo mode first
-4. Review project documentation
-
----
-
-*EduVibe - Transforming Education through AI*

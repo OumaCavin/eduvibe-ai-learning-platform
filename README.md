@@ -1,132 +1,153 @@
-# EduVibe - AI-Powered Multimodal Learning Universe 🚀
+# EduVibe - AI-Powered Multimodal Learning Platform
 
-> Transforming Educational Content into Personalized, Interactive Learning Experiences using Gemini 3 Pro
+[![Pages deploy](https://github.com/OumaCavin/eduvibe-ai-learning-platform/actions/workflows/pages.yml/badge.svg)](https://github.com/OumaCavin/eduvibe-ai-learning-platform/actions/workflows/pages.yml)
+[![Repository rules](https://github.com/OumaCavin/eduvibe-ai-learning-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/OumaCavin/eduvibe-ai-learning-platform/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-## 🎯 Project Overview
+**Live site:** <https://oumacavin.github.io/eduvibe-ai-learning-platform/>
+**Interactive demo:** <https://oumacavin.github.io/eduvibe-ai-learning-platform/demo.html>
+**Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
-**EduVibe** is an innovative AI-powered learning platform that leverages Google Gemini 3 Pro's multimodal capabilities to transform any educational content (text, images, videos, documents) into personalized, interactive learning experiences. Our platform adapts to different learning styles and creates dynamic educational content on-the-fly.
+EduVibe turns any educational material into a personalised, interactive lesson. Upload a
+PDF, an image, a video or an audio file and the platform analyses it with the Gemini API,
+detects how you learn best, and builds a learning path, a concept map, a quiz with
+explanations and an exportable study sheet.
 
-### 🌟 Key Innovation Points
+The whole application is static: HTML, CSS and vanilla JavaScript. There is no server,
+no database and no build step required to run it.
 
-1. **Multimodal Content Transformation**: Convert static educational materials into interactive experiences
-2. **Adaptive Learning Styles**: Automatically detect and adapt to visual, auditory, and kinesthetic learners
-3. **Real-time Content Generation**: Use Gemini 3 Pro's vibe coding to create quizzes, visual aids, and interactive elements
-4. **Universal Content Compatibility**: Process text, images, videos, PDFs, and audio files seamlessly
-5. **Progressive Learning Paths**: AI-generated personalized learning journeys based on comprehension levels
+## What it does
 
-## 🏆 Hackathon Alignment
+| Capability | Detail |
+| --- | --- |
+| Multimodal upload | PDF, DOCX, TXT, PNG, JPG, MP4 and MP3, up to 50 MB each and five files per session |
+| Structured analysis | A JSON schema constrains the model response into topics, objectives, a path and assessment questions |
+| Learning profile | Visual, auditory and kinesthetic scores are returned and rendered as animated bars |
+| Interactive lesson | Summary, key topics, learning path, quiz with explanations, real world applications and prerequisites |
+| Export | The full analysis downloads as a markdown study sheet |
+| Offline capable | A service worker caches the shell, and a web app manifest makes the site installable |
+| Demo mode | The bundled sample lesson works with no API key and no network |
+| Accessible | Built against WCAG 2.2 AA: keyboard operation, visible focus, live regions, labelled controls, reduced motion |
+| Deployable | Published to GitHub Pages by a GitHub Actions workflow |
 
-**Competition**: Google DeepMind - Vibe Code with Gemini 3 Pro in AI Studio  
-**Prize**: $500,000 in Gemini API Credits  
-**Judging Criteria**:
-- **Impact (40%)**: Democratizing education through AI-powered personalization
-- **Technical Depth & Execution (30%)**: Leveraging Gemini 3's multimodal and agentic capabilities
-- **Creativity (20%)**: Novel approach to content transformation and adaptive learning
-- **Presentation Quality (10%)**: Professional demo showcasing real-world functionality
+## Quick start
 
-## 🚀 Project Roadmap
+```bash
+git clone https://github.com/OumaCavin/eduvibe-ai-learning-platform.git
+cd eduvibe-ai-learning-platform
 
-### Phase 1: Foundation & Setup (2-3 hours)
-- [x] Project initialization and repository setup
-- [x] Gemini 3 Pro API integration and authentication
-- [x] Core web application structure (HTML/CSS/JS)
-- [x] File upload and content processing pipeline
-- [x] Basic UI/UX design and responsiveness
+# serve locally
+npx serve . -l 8080
 
-### Phase 2: Core AI Features (4-5 hours)
-- [ ] **Content Analysis Engine**: Use Gemini 3 Pro to analyze uploaded content
-- [ ] **Learning Style Detection**: AI-powered assessment of optimal learning approaches
-- [ ] **Interactive Content Generation**: Dynamic quiz, summary, and visual aid creation
-- [ ] **Multimodal Output Creation**: Generate images, audio explanations, and interactive elements
-- [ ] **Personalized Learning Paths**: AI-curated progression based on user performance
+# or with live reload
+npm run dev
+```
 
-### Phase 3: Advanced Features (3-4 hours)
-- [ ] **Real-time Adaptability**: Dynamic content modification based on user feedback
-- [ ] **Collaborative Learning**: Multi-user sessions and peer interaction features
-- [ ] **Progress Analytics**: Detailed learning analytics and performance tracking
-- [ ] **Export Capabilities**: Generate study materials, flashcards, and summary documents
-- [ ] **Mobile Optimization**: Responsive design for all device types
+Open <http://localhost:8080>. The app works immediately in demo mode.
 
-### Phase 4: Polish & Demo Preparation (2-3 hours)
-- [ ] **Performance Optimization**: Fast loading and smooth interactions
-- [ ] **Demo Content Creation**: Sample educational materials for demonstration
-- [ ] **Video Demo Production**: 2-minute engaging showcase of features
-- [ ] **Kaggle Writeup**: 250-word project summary with technical details
-- [ ] **Final Testing & Bug Fixes**: Ensure all features work seamlessly
+To analyse your own material, open **Settings**, paste a Gemini API key from
+[Google AI Studio](https://aistudio.google.com/apikey), choose a model and save.
 
-## 🛠️ Technical Architecture
+## How it works
 
-### Frontend
-- **HTML5/CSS3/JavaScript**: Modern web application with responsive design
-- **Progressive Web App**: Offline capabilities and mobile optimization
-- **Real-time UI Updates**: Dynamic content generation and display
+```mermaid
+flowchart TD
+    A["Material selected"] --> B{"Validation passed"}
+    B -- "no" --> C["Reject the file with a reason"]
+    B -- "yes" --> D["Read the file into an inline media part"]
+    D --> E{"An API key is present"}
+    E -- "no" --> F["Use the bundled demo analysis"]
+    E -- "yes" --> G["Send the structured request to the Gemini API"]
+    G --> H{"The response succeeded"}
+    H -- "no" --> I["Retry with exponential backoff up to three attempts"]
+    I --> H
+    H -- "yes" --> J["Normalise and validate the JSON analysis"]
+    F --> K["Render the lesson"]
+    J --> K
+    K --> L["Render the learning profile"]
+    L --> M["Export the study notes"]
+```
 
-### Backend & AI Integration
-- **Gemini 3 Pro API**: Core AI engine for content analysis and generation
-- **File Processing**: Support for PDF, image, video, and audio formats
-- **Content Transformation Pipeline**: AI-powered content conversion workflows
-- **Session Management**: User progress tracking and personalization data
+The client calls the Gemini REST endpoint directly:
 
-### Key Gemini 3 Pro Features Utilized
-1. **Multimodal Understanding**: Process diverse content types seamlessly
-2. **Agentic Workflows**: Automated content transformation pipelines
-3. **Vibe Coding**: Natural language to functional learning modules
-4. **Advanced Reasoning**: Complex learning path optimization
-5. **Context Awareness**: Maintain learning context across sessions
+```http
+POST https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent
+x-goog-api-key: <your key>
+Content-Type: application/json
+```
 
-## 💡 Innovative Use Cases
+The key travels in a header rather than a query string, so it never reaches the URL, the
+browser history or an access log.
 
-### 1. **Static Document Transformation**
-- Upload a research paper → Get interactive summary with key concepts highlighted
-- Convert textbook chapters → Generate visual mind maps and practice quizzes
-- Transform lecture notes → Create animated explanations and audio summaries
+## Project structure
 
-### 2. **Adaptive Learning Paths**
-- AI analyzes user performance → Automatically adjusts difficulty and content style
-- Visual learners → More diagrams, charts, and visual content
-- Auditory learners → Audio explanations and verbal walkthroughs
-- Kinesthetic learners → Interactive simulations and hands-on exercises
+```mermaid
+flowchart TD
+    ROOT["eduvibe-ai-learning-platform"]
+    ROOT --> HTML["index.html - landing page, upload workflow and results"]
+    ROOT --> DEMOPAGE["demo.html - interactive sample lesson"]
+    ROOT --> NOTFOUND["404.html - custom error page"]
+    ROOT --> STYLES["styles"]
+    STYLES --> MAINCSS["main.css - base tokens, layout and sections"]
+    STYLES --> COMPCSS["components.css - upload, results, quiz, dialogs"]
+    ROOT --> SCRIPTS["scripts"]
+    SCRIPTS --> MAINJS["main.js - application controller"]
+    SCRIPTS --> GEMJS["gemini-integration.js - Gemini client"]
+    SCRIPTS --> DEMOJS["demo-data.js - sample analysis content"]
+    ROOT --> DOCS["docs"]
+    DOCS --> ARCH["ARCHITECTURE.md - diagram index"]
+    ROOT --> ASSETS["assets - icons and social image"]
+    ROOT --> CONFIG["package.json, manifest.webmanifest, sw.js, robots.txt, sitemap.xml, LICENSE"]
+```
 
-### 3. **Real-time Content Generation**
-- Generate custom flashcards based on uploaded materials
-- Create practice questions tailored to learning objectives
-- Produce visual summaries and concept maps dynamically
-- Develop interactive timelines for historical events
+## Repository rules
 
-## 🎯 Target Impact
+The project is checked automatically on every push:
 
-### Educational Democratization
-- **Accessibility**: Make quality education available to learners with different needs
-- **Personalization**: Tailor content to individual learning preferences and paces
-- **Efficiency**: Reduce preparation time for educators while improving outcomes
+- every commit is authored by **OumaCavin <cavin.otieno012@gmail.com>** and uses the
+  `<type>(<scope>): <description>` subject format;
+- no vendor or agent identity strings appear in any tracked file;
+- no Chinese language characters appear in any tracked file;
+- every `.mmd` file holds raw Mermaid syntax with no Markdown wrapper, fences or headers;
+- every internal link and anchor in the HTML resolves to a real target.
 
-### Real-world Applications
-- **K-12 Education**: Transform textbooks into engaging interactive experiences
-- **Higher Education**: Enhance research papers with AI-generated visualizations
-- **Corporate Training**: Convert training materials into personalized learning journeys
-- **Language Learning**: Create immersive experiences from text-based content
+```bash
+npm run validate
+```
 
-## 📊 Success Metrics
+## Deployment
 
-### Technical Excellence
-- **Content Processing Speed**: <5 seconds for typical educational documents
-- **Accuracy**: >90% relevance in AI-generated learning materials
-- **User Experience**: Intuitive interface requiring no training
+The repository is public and GitHub Pages serves the project site at
+<https://oumacavin.github.io/eduvibe-ai-learning-platform/>. A push to `main` runs
+[the deployment workflow](.github/workflows/pages.yml): it validates the repository
+rules, assembles `dist/` and publishes the artifact to the `github-pages` environment.
 
-### Impact Demonstration
-- **Learning Improvement**: Measurable increases in comprehension and retention
-- **Time Efficiency**: 50% reduction in content preparation time
-- **Accessibility**: Support for diverse learning styles and abilities
+## Models
 
-## 🔄 Next Steps
+The previously configured `gemini-3-pro-preview` model has been retired by Google. The
+settings dialog now offers the current model identifiers:
 
-1. **Immediate**: Begin core development with Gemini 3 Pro integration
-2. **Short-term**: Build and test core features with sample educational content
-3. **Medium-term**: Polish user experience and create compelling demo
-4. **Long-term**: Scale platform for broader educational use cases
+| Model | Notes |
+| --- | --- |
+| `gemini-3.1-pro-preview` | Default. The current Pro tier model |
+| `gemini-4-carbon` | Strongest reasoning model |
+| `gemini-4-neon` | Balanced reasoning model |
+| `gemini-3.8-flash` | Fast, stable and multimodal |
+| `gemini-3.6-flash` | Stable general purpose model |
+| `gemini-3.5-flash-lite` | Lowest cost |
 
----
+## Security note
 
-**Ready to revolutionize education through AI-powered multimodal learning!** 🌟
+Google advises against shipping API keys in browser code. This project is a static,
+client-side application, so the key is held in `sessionStorage` for the lifetime of the
+tab and is never written to the repository or to a URL. Before using a key on a public
+deployment, restrict it in AI Studio to the Gemini API and to the deployment origin.
 
-*Built with ❤️ using Google Gemini 3 Pro and cutting-edge web technologies*
+## Author
+
+Cavin Otieno ([OumaCavin](https://github.com/OumaCavin)) - built for the Google DeepMind
+Gemini hackathon.
+
+## License
+
+[MIT](LICENSE) - Copyright (c) 2026 Cavin Otieno.
