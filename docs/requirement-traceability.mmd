@@ -1,0 +1,31 @@
+requirementDiagram
+    requirement upload_req {
+    id: 1
+    text: The learner must be able to upload material by drag and drop or by keyboard
+    risk: high
+    verifymethod: test
+    }
+    requirement a11y_req {
+    id: 2
+    text: Every interactive component must be reachable and operable by keyboard
+    risk: high
+    verifymethod: inspection
+    }
+    requirement key_req {
+    id: 3
+    text: The API key must stay in the tab and must never appear in a URL
+    risk: high
+    verifymethod: test
+    }
+    element upload_workflow {
+    type: service
+    }
+    element application_controller {
+    type: service
+    }
+    element gemini_client {
+    type: service
+    }
+    upload_workflow - satisfies -> upload_req
+    application_controller - satisfies -> a11y_req
+    gemini_client - satisfies -> key_req

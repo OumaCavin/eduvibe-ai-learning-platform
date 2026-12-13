@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    actor Learner
+    participant UI as Upload workflow
+    participant Ctrl as Application controller
+    participant Store as Session storage
+    participant Client as Gemini client
+    participant Gemini as Gemini API
+
+    Learner->>UI: Selects a PDF by drag and drop or keyboard
+    UI->>Ctrl: Validated file list
+    Ctrl->>Store: Read the tab scoped key and the model
+    Store-->>Ctrl: Key and model
+    Learner->>Ctrl: Selects analyse and build my lesson
+    Ctrl->>UI: Show progress, step list and cancel control
+    Ctrl->>Client: Analyse the files with an abort signal
+    Client->>Client: Base64 encode the inline media
+    Client->>Gemini: POST generateContent with the key header
+    Gemini-->>Client: Candidates carrying a JSON payload
+    Client->>Client: Normalise fields and coerce types
+    Client-->>Ctrl: Analysis object
+    Ctrl->>UI: Render summary, path, quiz and profile
+    Learner->>UI: Export the study notes as markdown
+    UI-->>Learner: Download the file

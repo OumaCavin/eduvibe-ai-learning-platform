@@ -1,0 +1,10 @@
+sequenceDiagram
+    participant App as Browser application
+    participant API as Gemini REST API
+
+    App->>API: POST v1beta models and model generateContent
+    Note over App: Headers: x-goog-api-key and Content-Type json
+    Note over App: Body: contents with parts and generationConfig
+    App->>API: generationConfig with responseMimeType and responseSchema
+    API-->>App: candidates with parts carrying text
+    Note over App: The key never appears in a URL or in the request path

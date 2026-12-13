@@ -1,0 +1,16 @@
+flowchart TD
+    A["Material selected"] --> B{"Validation passed"}
+    B -- "no" --> C["Reject the file with a reason"]
+    B -- "yes" --> D["Read the file into an inline media part"]
+    D --> E{"An API key is present"}
+    E -- "no" --> F["Use the bundled demo analysis"]
+    E -- "yes" --> G["Send the structured request to the Gemini API"]
+    G --> H{"The response succeeded"}
+    H -- "no" --> I["Retry with exponential backoff up to three attempts"]
+    I --> H
+    H -- "yes" --> J["Normalise and validate the JSON analysis"]
+    F --> K["Render the lesson"]
+    J --> K
+    K --> L["Render the learning profile"]
+    L --> M["Export the study notes"]
+    M --> N["Store the progress on the device"]

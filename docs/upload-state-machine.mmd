@@ -1,0 +1,16 @@
+stateDiagram-v2
+    [*] --> Idle
+    Idle --> Validating: Files selected
+    Validating --> Rejected: Unsupported format or too large
+    Validating --> Ready: Every file accepted
+    Rejected --> Idle: Choose different files
+    Ready --> Processing: Analyse requested
+    Ready --> Idle: Clear the selection
+    Processing --> Cancelled: Cancel pressed
+    Cancelled --> Idle: Return to the upload form
+    Processing --> Analysing: Request sent
+    Analysing --> Failed: Retries exhausted
+    Analysing --> Completed: Response received
+    Failed --> Ready: Fall back to the demo analysis
+    Failed --> Idle: Dismiss the error
+    Completed --> Idle: Analyse another file

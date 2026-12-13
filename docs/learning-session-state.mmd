@@ -1,0 +1,10 @@
+stateDiagram-v2
+    [*] --> Orient
+    Orient --> Read: The summary is understood
+    Read --> Map: Concepts are identified
+    Map --> Quiz: The concept map is reviewed
+    Quiz --> Remediate: An answer is wrong
+    Remediate --> Quiz: The explanation is read
+    Quiz --> Apply: Every answer is correct
+    Apply --> Export: Applications are worked through
+    Export --> [*]

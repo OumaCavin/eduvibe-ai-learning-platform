@@ -1,0 +1,12 @@
+C4Context
+    Person(learner, "Learner", "Uploads material and studies the generated lesson")
+    Person(educator, "Educator", "Reviews, shares and exports the lesson material")
+    System(eduvibe, "EduVibe", "Browser based platform that turns educational material into personalised interactive lessons using the Gemini API")
+    System_Ext(gemini, "Gemini API", "Google multimodal model service used for content analysis and lesson generation")
+    System_Ext(hosting, "GitHub Pages", "Static hosting that serves the published application and documentation")
+
+    Rel(learner, eduvibe, "Uploads PDF, image, video or audio material", "HTTPS")
+    Rel(educator, eduvibe, "Reviews and exports lesson material", "HTTPS")
+    Rel(eduvibe, gemini, "Sends inline media and a structured analysis request", "HTTPS")
+    Rel(gemini, eduvibe, "Returns a structured analysis in JSON", "HTTPS")
+    Rel(hosting, eduvibe, "Serves the application shell", "HTTPS")

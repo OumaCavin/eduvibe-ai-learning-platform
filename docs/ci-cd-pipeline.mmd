@@ -1,0 +1,9 @@
+flowchart LR
+    DEV["Maintainer"] -->|"git push"| BRANCH[("main branch")]
+    BRANCH --> VALIDATE["Repository validation workflow"]
+    VALIDATE -->|"rule violation"| FAIL["Fail the run and report the file"]
+    VALIDATE -->|"clean"| DEPLOY["Static deployment workflow"]
+    DEPLOY --> ARTIFACT["Upload the Pages artifact"]
+    ARTIFACT --> PAGES["Deploy to GitHub Pages"]
+    PAGES --> LIVE["Public site"]
+    LIVE -->|"issues reported"| DEV

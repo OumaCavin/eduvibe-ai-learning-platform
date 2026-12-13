@@ -1,0 +1,24 @@
+flowchart LR
+    subgraph BROWSER["Browser origin"]
+        UI["Application code"]
+        KEY["API key in sessionStorage"]
+        PROG["Progress in localStorage"]
+        CACHE["Service worker cache"]
+        UI --> KEY
+        UI --> PROG
+        UI --> CACHE
+    end
+
+    subgraph BOUNDARY["Network boundary"]
+        TLS["TLS encrypted in transit"]
+    end
+
+    subgraph EXTERNAL["Third party services"]
+        GEMINI["Gemini API"]
+        HOST["GitHub Pages"]
+    end
+
+    UI -->|"Key sent in the x-goog-api-key header"| TLS
+    TLS --> GEMINI
+    UI -->|"Static asset requests"| HOST
+    HOST --> UI

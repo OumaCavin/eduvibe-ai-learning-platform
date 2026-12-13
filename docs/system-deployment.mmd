@@ -1,0 +1,28 @@
+C4Deployment
+    Person(learner, "Learner", "Uses the published application")
+    Person(maintainer, "Maintainer", "Publishes changes through Git")
+
+    Deployment_Node(repository, "GitHub repository and Actions", "GitHub"){
+        Container(source, "Source repository", "Static files", "Application shell, documentation and diagram suite")
+    }
+    Deployment_Node(pages, "GitHub Pages", "Static hosting"){
+        Container(site, "Published site", "HTML, CSS and JavaScript", "Serves the application, the demo and the architecture documentation")
+    }
+    Deployment_Node(browser, "Learner browser", "Any modern browser"){
+        Container(app, "EduVibe application", "Vanilla JavaScript", "Analyses uploaded material and renders the generated lesson")
+        ContainerDb(cache, "Browser storage", "sessionStorage, localStorage and Cache Storage", "Holds the tab scoped key, the saved progress and the offline shell")
+    }
+    Deployment_Node(runner, "Actions runner", "Ubuntu runner"){
+        Container(validate, "Repository validation", "Node.js script", "Checks the naming, language and diagram rules")
+    }
+
+    System_Ext(gemini, "Gemini API", "Google multimodal model service")
+    System_Ext(fonts, "Google Fonts", "Web font delivery")
+
+    Rel(maintainer, repository, "Pushes commits", "HTTPS")
+    Rel(repository, runner, "Triggers the workflows", "HTTPS")
+    Rel(runner, pages, "Publishes the artifact", "HTTPS")
+    Rel(learner, browser, "Opens the published site", "HTTPS")
+    Rel(browser, pages, "Downloads the shell and the assets", "HTTPS")
+    Rel(browser, fonts, "Loads the typeface", "HTTPS")
+    Rel(browser, gemini, "Sends the analysis request", "HTTPS")

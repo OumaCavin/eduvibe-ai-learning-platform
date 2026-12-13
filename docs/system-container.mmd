@@ -1,0 +1,23 @@
+C4Container
+    Person(learner, "Learner", "Uploads material and works through the generated lesson")
+
+    System_Boundary(app, "EduVibe web application") {
+        Container(shell, "Presentation shell", "HTML and CSS", "Landing page, upload workflow, results view, settings dialog and demo page")
+        Container(controller, "Application controller", "Vanilla JavaScript", "State management, file validation, progress tracking and result rendering")
+        Container(client, "Gemini client", "JavaScript module", "Builds the request, authenticates with the key header, retries and normalises the response")
+        Container(catalogue, "Demo catalogue", "JavaScript module", "Bundled sample analysis used when no API key is configured")
+        Container(storage, "Local storage", "sessionStorage and localStorage", "Tab scoped API key, selected model and saved learning progress")
+        Container(offline, "Service worker", "JavaScript", "Caches the application shell so the app opens and works without a network")
+    }
+
+    System_Ext(gemini, "Gemini API", "Google multimodal model service")
+    System_Ext(hosting, "GitHub Pages", "Static hosting for the published site")
+
+    Rel(learner, shell, "Uses", "HTTPS")
+    Rel(shell, controller, "Triggers")
+    Rel(controller, client, "Calls")
+    Rel(client, gemini, "Analyses the material", "HTTPS")
+    Rel(controller, catalogue, "Reads the sample analysis")
+    Rel(controller, storage, "Reads and writes")
+    Rel(controller, offline, "Registers")
+    Rel(hosting, shell, "Delivers")

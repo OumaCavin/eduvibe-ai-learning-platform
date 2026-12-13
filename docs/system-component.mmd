@@ -1,0 +1,21 @@
+C4Component
+    Container_Boundary(web, "EduVibe web application") {
+        Component(upload, "Upload workflow", "index.html and main.js", "Accepts drag and drop or keyboard selected files, validates them and reports rejections with a reason")
+        Component(settings, "Settings dialog", "index.html and main.js", "Collects the tab scoped API key and the model choice")
+        Component(profile, "Learning profile", "main.js", "Renders the visual, auditory and kinesthetic scores for the analysed material")
+        Component(renderer, "Results renderer", "main.js", "Builds the summary, learning path, quiz, applications and export actions")
+        Component(client, "Gemini client", "gemini-integration.js", "Constructs the request, sends it with the key header, retries and normalises the response")
+        Component(catalogue, "Demo catalogue", "demo-data.js", "Provides the bundled sample analysis and demo page content")
+        Component(worker, "Service worker", "sw.js", "Caches the application shell for offline use and never caches API traffic")
+    }
+
+    Container_Boundary(remote, "Remote services") {
+        ContainerDb(gemini, "Gemini API", "Google REST service", "Multimodal analysis with schema constrained JSON output")
+    }
+
+    Rel(upload, renderer, "Hands over the validated files")
+    Rel(settings, client, "Provides the key and model")
+    Rel(renderer, client, "Requests an analysis")
+    Rel(renderer, catalogue, "Falls back to the sample analysis")
+    Rel(client, gemini, "Sends inline media", "HTTPS")
+    Rel(renderer, profile, "Supplies the style scores")

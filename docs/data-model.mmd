@@ -1,0 +1,50 @@
+erDiagram
+    ANALYSIS ||--o{ LEARNING_STEP : contains
+    ANALYSIS ||--o{ ASSESSMENT_QUESTION : tests
+    ANALYSIS ||--o{ TOPIC : summarises
+    ANALYSIS ||--o{ APPLICATION : grounds
+    ANALYSIS ||--o{ PREREQUISITE : requires
+    ANALYSIS ||--o{ STYLE_SCORE : describes
+    ASSESSMENT_QUESTION ||--|{ ANSWER_OPTION : offers
+    SOURCE_FILE }o--|| ANALYSIS : produces
+
+    ANALYSIS {
+        string source "live or demo"
+        string model "model identifier"
+        string contentSummary
+        string difficultyLevel
+        int estimatedReadingTime
+        string suggestedLearningStyle
+    }
+    LEARNING_STEP {
+        int position
+        string title
+        string description
+    }
+    ASSESSMENT_QUESTION {
+        int id
+        string question
+        string correctAnswer
+        string explanation
+    }
+    ANSWER_OPTION {
+        string text
+    }
+    TOPIC {
+        string name
+    }
+    APPLICATION {
+        string description
+    }
+    PREREQUISITE {
+        string description
+    }
+    STYLE_SCORE {
+        string style
+        int percent
+    }
+    SOURCE_FILE {
+        string name
+        string mimeType
+        int sizeBytes
+    }

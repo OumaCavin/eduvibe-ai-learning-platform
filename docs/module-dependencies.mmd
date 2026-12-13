@@ -1,0 +1,14 @@
+flowchart LR
+    HTML["index.html"] --> CTRL["scripts/main.js"]
+    DEMOHTML["demo.html"] --> DATA["scripts/demo-data.js"]
+    CTRL --> CLIENT["scripts/gemini-integration.js"]
+    CTRL --> DATA
+    HTML --> CSS1["styles/main.css"]
+    HTML --> CSS2["styles/components.css"]
+    DEMOHTML --> CSS1
+    DEMOHTML --> CSS2
+    CLIENT --> REST["Gemini REST API"]
+    SW["sw.js"] --> HTML
+    SW --> CSS1
+    SW --> CSS2
+    SW --> CTRL
