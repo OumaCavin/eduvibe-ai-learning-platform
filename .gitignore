@@ -895,6 +895,6 @@
 # uploads/
 # downloads/
 
-# Claude Agent SDK debug files
+# Agent SDK debug files
 **/.claude/debug/
 **/.claude/debug/**
