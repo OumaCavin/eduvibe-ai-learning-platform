@@ -3,6 +3,8 @@
 **Project**: EduVibe - AI-Powered Multimodal Learning Platform
 **Repository**: <https://github.com/OumaCavin/eduvibe-ai-learning-platform>
 **Live site**: <https://oumacavin.github.io/eduvibe-ai-learning-platform/>
+**Mirror**: <https://eduvibe-ai-learning-platform.cavin-otieno012.workers.dev/>
+**Screenshots**: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)
 **Author**: Cavin Otieno (OumaCavin)
 **License**: MIT
 **Status**: Public release, deployed through GitHub Pages
@@ -45,6 +47,8 @@
 - [x] **Deployment workflow** - validation, build and publish run on every push to `main`
 - [x] **Quality workflow** - the repository rules run on every push and pull request
 - [x] **Diagram suite** - twenty one Mermaid diagrams in `docs/`, indexed by [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- [x] **Screenshot gallery** - twenty four captures from the live deployments in [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)
+- [x] **Mirror deployment** - the same build served from Cloudflare Workers at <https://eduvibe-ai-learning-platform.cavin-otieno012.workers.dev/>
 - [x] **Search and error pages** - `robots.txt`, `sitemap.xml` and a custom `404.html`
 
 ## Repository layout

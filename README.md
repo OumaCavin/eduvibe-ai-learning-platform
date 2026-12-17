@@ -4,9 +4,20 @@
 [![Repository rules](https://github.com/OumaCavin/eduvibe-ai-learning-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/OumaCavin/eduvibe-ai-learning-platform/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**Live site:** <https://oumacavin.github.io/eduvibe-ai-learning-platform/>
+## Live deployments
+
+| Deployment | Address |
+| --- | --- |
+| GitHub Pages (canonical) | <https://oumacavin.github.io/eduvibe-ai-learning-platform/> |
+| Cloudflare Workers | <https://eduvibe-ai-learning-platform.cavin-otieno012.workers.dev/> |
+| Demo tunnel (temporary) | <https://828d-217-199-144-58.ngrok-free.app/> |
+
 **Interactive demo:** <https://oumacavin.github.io/eduvibe-ai-learning-platform/demo.html>
 **Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+**Screenshots:** [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)
+
+All three addresses serve the same build. GitHub Pages is published by the
+[deployment workflow](.github/workflows/pages.yml) on every push to `main`.
 
 EduVibe turns any educational material into a personalised, interactive lesson. Upload a
 PDF, an image, a video or an audio file and the platform analyses it with the Gemini API,
@@ -29,6 +40,20 @@ no database and no build step required to run it.
 | Demo mode | The bundled sample lesson works with no API key and no network |
 | Accessible | Built against WCAG 2.2 AA: keyboard operation, visible focus, live regions, labelled controls, reduced motion |
 | Deployable | Published to GitHub Pages by a GitHub Actions workflow |
+
+## Screenshots
+
+![Landing page](docs/screenshots/01-landing-hero.png)
+
+![A generated lesson with a learning path and a quiz](docs/screenshots/07-results-summary.png)
+
+![A wrong answer marked with the explanation shown](docs/screenshots/09-results-quiz-wrong.png)
+
+![The mobile navigation panel](docs/screenshots/19-mobile-navigation.png)
+
+The full set of twenty-four captures, including the dark theme, the small screen
+layouts and both mirror deployments, is published in
+[docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
 
 ## Quick start
 

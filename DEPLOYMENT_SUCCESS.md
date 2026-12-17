@@ -41,11 +41,21 @@ flowchart TD
     DIST --> META["manifest.webmanifest, sw.js, robots.txt, sitemap.xml, favicon.svg"]
 ```
 
-## Access
+## Live deployments
 
-- **Main application**: <https://oumacavin.github.io/eduvibe-ai-learning-platform/>
-- **Interactive demo**: <https://oumacavin.github.io/eduvibe-ai-learning-platform/demo.html>
-- **Architecture**: <https://oumacavin.github.io/eduvibe-ai-learning-platform/docs/ARCHITECTURE.md>
+| Deployment | Address | How it is published |
+| --- | --- | --- |
+| GitHub Pages (canonical) | <https://oumacavin.github.io/eduvibe-ai-learning-platform/> | The GitHub Actions workflow validates the repository rules, assembles `dist/` and deploys it to the `github-pages` environment |
+| Cloudflare Workers | <https://eduvibe-ai-learning-platform.cavin-otieno012.workers.dev/> | The same build served from a Cloudflare Worker |
+| Demo tunnel (temporary) | <https://828d-217-199-144-58.ngrok-free.app/> | An ngrok tunnel to a local instance, provided for demonstration only |
+
+**Interactive demo**: <https://oumacavin.github.io/eduvibe-ai-learning-platform/demo.html>
+**Architecture**: <https://oumacavin.github.io/eduvibe-ai-learning-platform/docs/ARCHITECTURE.md>
+**Screenshots**: <https://oumacavin.github.io/eduvibe-ai-learning-platform/docs/SCREENSHOTS.md>
+
+The twenty-four captures in `docs/screenshots/` were taken from these live addresses
+with a headless browser, so the published gallery and the running product cannot drift
+apart.
 
 ## Manual deployment
 
