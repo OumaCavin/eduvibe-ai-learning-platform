@@ -5,7 +5,7 @@
 // working without a connection. Navigations fall back to the cached shell
 // when the network is unavailable. The Gemini API is never cached.
 
-const CACHE_VERSION = "eduvibe-v1";
+const CACHE_VERSION = "eduvibe-v2";
 const SHELL = [
     "./",
     "./index.html",
@@ -71,17 +71,20 @@ self.addEventListener("fetch", function (event) {
         return;
     }
 
+    // Network first for same origin assets so a new deployment is picked up
+    // immediately, with the cache as the offline fallback.
     event.respondWith(
-        caches.match(request).then(function (cached) {
-            if (cached) { return cached; }
-            return fetch(request).then(function (response) {
-                if (response && response.status === 200 && response.type === "basic") {
-                    const copy = response.clone();
-                    caches.open(CACHE_VERSION).then(function (cache) {
-                        cache.put(request, copy);
-                    });
-                }
-                return response;
+        fetch(request).then(function (response) {
+            if (response && response.status === 200 && response.type === "basic") {
+                const copy = response.clone();
+                caches.open(CACHE_VERSION).then(function (cache) {
+                    cache.put(request, copy);
+                });
+            }
+            return response;
+        }).catch(function () {
+            return caches.match(request).then(function (cached) {
+                return cached || caches.match("./index.html");
             });
         })
     );
