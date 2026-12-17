@@ -148,6 +148,12 @@ code {
     border-radius: 4px;
 }
 
+/* The hidden attribute must win over any author display rule, otherwise
+   panels such as the upload actions or the progress card stay on screen. */
+[hidden] {
+    display: none !important;
+}
+
 /* Header ------------------------------------------------------------------ */
 .header {
     position: sticky;
