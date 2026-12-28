@@ -47,7 +47,6 @@ flowchart TD
 | --- | --- | --- |
 | GitHub Pages (canonical) | <https://oumacavin.github.io/eduvibe-ai-learning-platform/> | The GitHub Actions workflow validates the repository rules, assembles `dist/` and deploys it to the `github-pages` environment |
 | Cloudflare Workers | <https://eduvibe-ai-learning-platform.cavin-otieno012.workers.dev/> | The same build served from a Cloudflare Worker |
-| Demo tunnel (temporary) | <https://828d-217-199-144-58.ngrok-free.app/> | An ngrok tunnel to a local instance, provided for demonstration only |
 
 **Interactive demo**: <https://oumacavin.github.io/eduvibe-ai-learning-platform/demo.html>
 **Architecture**: <https://oumacavin.github.io/eduvibe-ai-learning-platform/docs/ARCHITECTURE.md>

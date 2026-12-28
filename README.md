@@ -10,13 +10,11 @@
 | --- | --- |
 | GitHub Pages (canonical) | <https://oumacavin.github.io/eduvibe-ai-learning-platform/> |
 | Cloudflare Workers | <https://eduvibe-ai-learning-platform.cavin-otieno012.workers.dev/> |
-| Demo tunnel (temporary) | <https://828d-217-199-144-58.ngrok-free.app/> |
-
 **Interactive demo:** <https://oumacavin.github.io/eduvibe-ai-learning-platform/demo.html>
 **Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 **Screenshots:** [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)
 
-All three addresses serve the same build. GitHub Pages is published by the
+Both addresses serve the same build. GitHub Pages is published by the
 [deployment workflow](.github/workflows/pages.yml) on every push to `main`.
 
 EduVibe turns any educational material into a personalised, interactive lesson. Upload a

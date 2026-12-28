@@ -6,7 +6,6 @@ and the submission page can all point at the same evidence.
 
 - Primary deployment: <https://oumacavin.github.io/eduvibe-ai-learning-platform/>
 - Cloudflare Workers mirror: <https://eduvibe-ai-learning-platform.cavin-otieno012.workers.dev/>
-- Temporary demo tunnel: <https://828d-217-199-144-58.ngrok-free.app/>
 
 ## Landing page
 
@@ -79,4 +78,4 @@ client-side key warning is stated in the product rather than hidden in the docs.
 
 ![The custom error page served for an unknown path](screenshots/23-custom-404-page.png)
 
-![The application served through the demo tunnel](screenshots/24-ngrok-tunnel.png)
+![The application served through a temporary tunnel during the demonstration](screenshots/24-ngrok-tunnel.png)
