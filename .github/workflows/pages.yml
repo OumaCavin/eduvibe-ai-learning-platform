@@ -30,6 +30,9 @@ jobs:
       - name: Check naming, language and diagram rules
         run: node scripts/validate-repo.js
 
+      - name: Run the service checks
+        run: node --test service/test/service.test.js
+
   build:
     name: Assemble the static site
     runs-on: ubuntu-latest

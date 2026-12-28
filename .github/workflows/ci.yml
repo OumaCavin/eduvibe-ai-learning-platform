@@ -26,3 +26,6 @@ jobs:
 
       - name: Validate the repository
         run: node scripts/validate-repo.js
+
+      - name: Run the service checks
+        run: node --test service/test/service.test.js
