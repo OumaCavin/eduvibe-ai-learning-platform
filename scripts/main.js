@@ -8,8 +8,13 @@
     const STORAGE_MODEL = "eduvibe_model";
     const STORAGE_PROGRESS = "eduvibe_progress";
 
-    const MAX_FILES = 5;
-    const MAX_FILE_BYTES = 50 * 1024 * 1024;
+    // The upload limits live in the Gemini client module so that the file
+    // check and the request builder can never disagree about what fits.
+    const LIMITS = (typeof window !== "undefined" && window.EDUVIBE_LIMITS) || {};
+    const MAX_FILES = LIMITS.maxFiles || 5;
+    const MAX_FILE_BYTES = LIMITS.maxFileBytes || 40 * 1024 * 1024;
+    const MAX_REQUEST_BYTES = LIMITS.maxRequestBytes || 40 * 1024 * 1024;
+    const TEXT_EXTENSIONS = LIMITS.textExtensions || ["txt", "md", "csv", "json"];
     const ALLOWED_EXTENSIONS = ["pdf", "docx", "txt", "md", "png", "jpg", "jpeg", "mp4", "mp3"];
 
     const ANALYSIS_STEPS = [
@@ -254,7 +259,8 @@
             return file.name + ": unsupported format (" + (extension || "no extension") + ").";
         }
         if (file.size > MAX_FILE_BYTES) {
-            return file.name + ": larger than the 50 MB limit (" + formatBytes(file.size) + ").";
+            return file.name + ": larger than the " + Math.round(MAX_FILE_BYTES / 1024 / 1024) +
+                " MB limit (" + formatBytes(file.size) + ").";
         }
         if (state.files.length >= MAX_FILES && !state.files.some(function (item) { return item.name === file.name && item.size === file.size; })) {
             return file.name + ": only " + MAX_FILES + " files can be analysed at once.";
@@ -266,11 +272,29 @@
         const errors = [];
         const accepted = [];
 
+        // Text formats are sent as text, so only media counts against the
+        // budget that one analysis can carry.
+        const mediaBytes = function (file) {
+            return TEXT_EXTENSIONS.indexOf(extensionOf(file.name)) === -1 ? file.size : 0;
+        };
+
+        let plannedBytes = state.files.reduce(function (total, file) {
+            return total + mediaBytes(file);
+        }, 0);
+
         Array.prototype.slice.call(incoming).forEach(function (file) {
             const duplicate = state.files.some(function (item) { return item.name === file.name && item.size === file.size; });
             if (duplicate) { return; }
             const problem = validateFile(file);
             if (problem) { errors.push(problem); return; }
+            const bytes = mediaBytes(file);
+            if (plannedBytes + bytes > MAX_REQUEST_BYTES) {
+                errors.push(file.name + ": one analysis carries at most " +
+                    Math.round(MAX_REQUEST_BYTES / 1024 / 1024) + " MB of media, and the selected files already use " +
+                    formatBytes(plannedBytes) + ".");
+                return;
+            }
+            plannedBytes += bytes;
             accepted.push(file);
         });
 
@@ -461,7 +485,13 @@
 
         const report = function (message) {
             const index = ANALYSIS_STEPS.findIndex(function (step) { return message.indexOf(step.split(" ")[0]) !== -1; });
-            if (index !== -1) { setStepState(index); }
+            if (index === -1) {
+                // A message that does not map to a step still deserves to be shown.
+                const detail = $("#progressDetail");
+                if (detail) { detail.textContent = message; }
+                return;
+            }
+            setStepState(index);
             setProgress(Math.min(92, 8 + index * 18), "Analysing your material", message);
         };
 
@@ -586,7 +616,7 @@
         const statItems = [
             { value: analysis.difficultyLevel, label: "Difficulty" },
             { value: analysis.estimatedReadingTime + " min", label: "Study time" },
-            { value: analysis.suggestedLearningStyle, label: "Learning style" },
+            { value: analysis.suggestedLearningStyle, label: "Presentation emphasis" },
             { value: String(analysis.assessmentQuestions.length), label: "Questions" }
         ];
         statItems.forEach(function (item) {
@@ -752,7 +782,10 @@
         reset.type = "button";
         reset.style.padding = "0.45rem 0.9rem";
         reset.textContent = "Retry";
-        reset.addEventListener("click", function () { buildQuizInto(wrapper, questions); });
+        reset.addEventListener("click", function () {
+            if (scoreText) { scoreText.textContent = "0 of " + questions.length + " correct"; }
+            buildQuizInto(wrapper, questions, scoreText);
+        });
         score.appendChild(reset);
         wrapper.appendChild(score);
 
