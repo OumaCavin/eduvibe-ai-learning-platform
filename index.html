@@ -85,7 +85,7 @@
                 <div class="hero-text">
                     <p class="eyebrow"><svg class="icon" aria-hidden="true" width="16" height="16"><use href="#i-sparkle"></use></svg> Multimodal learning, personalised by AI</p>
                     <h1>Turn any material into an <span class="gradient-text">interactive lesson</span></h1>
-                    <p class="hero-lede">Upload a PDF, image, video or audio file. EduVibe reads it with a Gemini model, works out how you learn best, and builds a quiz, a learning path and a visual summary around the content you actually have.</p>
+                    <p class="hero-lede">Upload a PDF, image, video or audio file. EduVibe reads it with a Gemini model, works out how that material should best be presented, and builds a quiz, a learning path and a visual summary around the content you actually have.</p>
                     <div class="hero-actions">
                         <a class="primary-button" href="#upload">
                             <svg class="icon" aria-hidden="true" width="18" height="18"><use href="#i-rocket"></use></svg>
@@ -111,7 +111,7 @@
                         </div>
                         <div class="pipeline-steps">
                             <div class="pipeline-step"><span class="dot"></span> Parse content</div>
-                            <div class="pipeline-step"><span class="dot"></span> Detect learning style</div>
+                            <div class="pipeline-step"><span class="dot"></span> Suggest a presentation mix</div>
                             <div class="pipeline-step"><span class="dot"></span> Generate quiz and path</div>
                         </div>
                         <div class="pipeline-out">
@@ -137,7 +137,7 @@
                      aria-describedby="uploadHelp" aria-label="Upload files: drag and drop, or activate to browse">
                     <svg class="icon upload-icon" aria-hidden="true" width="46" height="46"><use href="#i-upload"></use></svg>
                     <h3>Drop files here, or press Enter to browse</h3>
-                    <p id="uploadHelp">PDF, DOCX, TXT, PNG, JPG, MP4, MP3 &middot; up to 50&nbsp;MB each &middot; maximum 5 files</p>
+                    <p id="uploadHelp">PDF, DOCX, TXT, PNG, JPG, MP4, MP3 &middot; up to 40&nbsp;MB each &middot; 40&nbsp;MB of media per analysis &middot; maximum 5 files</p>
                     <input type="file" id="fileInput" multiple accept=".pdf,.docx,.txt,.png,.jpg,.jpeg,.mp4,.mp3" class="visually-hidden">
                     <button class="upload-button" type="button" id="browseButton">
                         <svg class="icon" aria-hidden="true" width="18" height="18"><use href="#i-folder"></use></svg>
@@ -171,7 +171,8 @@
                 </div>
 
                 <div class="learning-style" id="learningStyle" hidden>
-                    <h3>Your learning profile</h3>
+                    <h3>Suggested emphasis for this material</h3>
+                    <p class="help">The emphasis is inferred from the material, not from you. Matching teaching to a fixed learning style is not supported by strong evidence, so treat this as a presentation hint rather than a profile of the reader.</p>
                     <div class="style-grid" id="styleGrid"></div>
                 </div>
             </div>
@@ -185,7 +186,7 @@
                 <div class="features-grid">
                     <div class="feature-card"><div class="feature-icon"><svg class="icon" aria-hidden="true" width="22" height="22"><use href="#i-bulb"></use></svg></div><h3>Reads every format</h3><p>PDF, DOCX, plain text, images, video and audio are all analysed by a multimodal Gemini model.</p></div>
                     <div class="feature-card"><div class="feature-icon"><svg class="icon" aria-hidden="true" width="22" height="22"><use href="#i-sparkle"></use></svg></div><h3>Builds a learning path</h3><p>Your material becomes an ordered sequence of steps with concrete objectives at every stage.</p></div>
-                    <div class="feature-card"><div class="feature-icon"><svg class="icon" aria-hidden="true" width="22" height="22"><use href="#i-user"></use></svg></div><h3>Adapts to your style</h3><p>Visual, auditory and kinesthetic preferences are detected and reflected in the lesson structure.</p></div>
+                    <div class="feature-card"><div class="feature-icon"><svg class="icon" aria-hidden="true" width="22" height="22"><use href="#i-user"></use></svg></div><h3>Suggests a presentation mix</h3><p>The model judges how visual, auditory or hands-on the material should be, and the lesson structure follows that emphasis.</p></div>
                     <div class="feature-card"><div class="feature-icon"><svg class="icon" aria-hidden="true" width="22" height="22"><use href="#i-network"></use></svg></div><h3>Explains the connections</h3><p>A concept map links the ideas in your source so structure, not just facts, is visible.</p></div>
                     <div class="feature-card"><div class="feature-icon"><svg class="icon" aria-hidden="true" width="22" height="22"><use href="#i-chart"></use></svg></div><h3>Checks understanding</h3><p>Generated quizzes include explanations, so a wrong answer teaches rather than just scores.</p></div>
                     <div class="feature-card"><div class="feature-icon"><svg class="icon" aria-hidden="true" width="22" height="22"><use href="#i-download"></use></svg></div><h3>Exports your notes</h3><p>Download the full analysis as a markdown study sheet you can keep and reuse offline.</p></div>
@@ -354,7 +355,7 @@
                 <div class="field">
                     <label for="modelSelect">Model</label>
                     <select id="modelSelect" aria-describedby="modelHelp"></select>
-                    <p class="help" id="modelHelp">The previous <code>gemini-3-pro-preview</code> model has been retired by Google, so the default is the current Gemini 3 Pro release.</p>
+                    <p class="help" id="modelHelp">The previous <code>gemini-3-pro-preview</code> model has been retired by Google, so the default is the current Pro tier model. If the model you pick is no longer served, the request moves on to another published model instead of failing.</p>
                 </div>
 
                 <div class="notice notice-warning">
