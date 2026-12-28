@@ -116,30 +116,44 @@ class GeminiClient {
         return ordered.filter(function (id) { return ids.indexOf(id) !== -1; });
     }
 
+    // Builds the request body. The direct transport and the service proxy
+    // both send this same body, which is what keeps the two paths identical.
+    async buildRequestBody(files) {
+        const parts = await this.buildParts(files);
+        return {
+            body: {
+                contents: [{ role: "user", parts: parts.parts }],
+                generationConfig: {
+                    temperature: 0.4,
+                    topP: 0.95,
+                    maxOutputTokens: 4096,
+                    responseMimeType: "application/json",
+                    responseSchema: ANALYSIS_SCHEMA
+                }
+            },
+            textLength: parts.textLength
+        };
+    }
+
+    // Turns a Gemini response into the analysis object the interface renders.
+    buildAnalysis(raw, textLength) {
+        const text = this.extractText(raw);
+        return this.normalize(this.parseJson(text), textLength);
+    }
+
     async analyzeFiles(files, options) {
         const settings = options || {};
         const signal = settings.signal;
         const onStep = typeof settings.onStep === "function" ? settings.onStep : function () {};
 
         onStep("Preparing the request");
-        const parts = await this.buildParts(files);
-        const body = {
-            contents: [{ role: "user", parts: parts.parts }],
-            generationConfig: {
-                temperature: 0.4,
-                topP: 0.95,
-                maxOutputTokens: 4096,
-                responseMimeType: "application/json",
-                responseSchema: ANALYSIS_SCHEMA
-            }
-        };
+        const request = await this.buildRequestBody(files);
 
         onStep("Sending the material to Gemini");
-        const raw = await this.requestWithFallback(body, signal, onStep);
-        const text = this.extractText(raw);
+        const raw = await this.requestWithFallback(request.body, signal, onStep);
 
         onStep("Building your lesson");
-        return this.normalize(this.parseJson(text), parts.textLength);
+        return this.buildAnalysis(raw, request.textLength);
     }
 
     async buildParts(files) {
