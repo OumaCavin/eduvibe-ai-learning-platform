@@ -1,11 +1,12 @@
 // EduVibe - offline service worker
 // Author: Cavin Otieno (OumaCavin)
 //
-// Static assets are served cache first so the app opens instantly and keeps
-// working without a connection. Navigations fall back to the cached shell
-// when the network is unavailable. The Gemini API is never cached.
+// Static assets are served network first so a new deployment is picked up
+// immediately, with the cache as the offline fallback. Navigations fall back
+// to the cached shell when the network is unavailable. The Gemini API and
+// the EduVibe service are never cached.
 
-const CACHE_VERSION = "eduvibe-v2";
+const CACHE_VERSION = "eduvibe-v3";
 const SHELL = [
     "./",
     "./index.html",
@@ -13,8 +14,13 @@ const SHELL = [
     "./404.html",
     "./styles/main.css",
     "./styles/components.css",
+    "./styles/service.css",
     "./scripts/main.js",
     "./scripts/gemini-integration.js",
+    "./scripts/api-client.js",
+    "./scripts/account.js",
+    "./scripts/library.js",
+    "./scripts/classroom.js",
     "./scripts/demo-data.js",
     "./manifest.webmanifest",
     "./favicon.svg",
@@ -53,6 +59,10 @@ self.addEventListener("fetch", function (event) {
 
     // Never cache API traffic.
     if (url.origin !== self.location.origin) { return; }
+
+    // The runtime configuration must never be served from the cache, or a
+    // deployment would keep pointing at the previous service address.
+    if (url.pathname.endsWith("/config.json")) { return; }
 
     if (request.mode === "navigate") {
         event.respondWith(
