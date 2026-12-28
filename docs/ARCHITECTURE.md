@@ -28,6 +28,9 @@ they stay valid when copied into a document that uses fenced blocks.
 | [requirement-traceability.mmd](requirement-traceability.mmd) | Requirement | Which requirement is met by which element? |
 | [roadmap.mmd](roadmap.mmd) | Gantt | What is planned and in what order? |
 | [git-workflow.mmd](git-workflow.mmd) | Git graph | How do branches flow into releases? |
+| [service-architecture.mmd](service-architecture.mmd) | Flowchart | How does the service split from the browser? |
+| [proxy-transport.mmd](proxy-transport.mmd) | Flowchart | Which transport carries a request? |
+| [service-data-model.mmd](service-data-model.mmd) | Entity relationship | What does the service store? |
 
 ## System context
 
@@ -118,6 +121,138 @@ flowchart TD
     DOCS --> ARCH["ARCHITECTURE.md - diagram index"]
     ROOT --> ASSETS["assets - icons and social image"]
     ROOT --> CONFIG["package.json, manifest.webmanifest, sw.js, robots.txt, sitemap.xml, LICENSE"]
+```
+
+## Service architecture
+
+The service is optional. The browser builds one request body and either sends it directly
+with a visitor key or hands it to the service, which owns the key.
+
+```mermaid
+flowchart TB
+    subgraph BROWSER["Browser"]
+        UI["index.html - upload, lesson, library, classrooms"]
+        MAIN["scripts/main.js - application controller"]
+        CLIENT["scripts/gemini-integration.js - GeminiClient"]
+        API["scripts/api-client.js - EduVibeService"]
+        STORE[("localStorage - token, progress, service address")]
+    end
+
+    subgraph SEAM["One request body, two transports"]
+        BODY["buildRequestBody - inline media and schema"]
+        PARSE["buildAnalysis - normalise the JSON answer"]
+    end
+
+    subgraph DIRECT["Direct transport"]
+        KEY["x-goog-api-key - visitor supplied key"]
+    end
+
+    subgraph PROXY["Service transport"]
+        WORKER["service/src/worker.js - Cloudflare Worker"]
+        APP["service/src/app.js - router and CORS"]
+        AUTH["service/src/auth.js - PBKDF2 and bearer tokens"]
+        MODELS["service/src/models.js - progress, library, classrooms"]
+        STOREAD["service/src/storage.js - storage interface"]
+    end
+
+    subgraph BACKEND["Backends"]
+        KV[("Cloudflare KV")]
+        FILE[("JSON file")]
+        MEM[("Memory")]
+    end
+
+    subgraph EXTERNAL["Third party"]
+        GEMINI["Gemini API - generateContent"]
+    end
+
+    UI --> MAIN
+    MAIN --> CLIENT
+    MAIN --> API
+    MAIN --> STORE
+    CLIENT --> BODY
+    BODY --> PARSE
+    PARSE --> MAIN
+
+    BODY -->|"direct, with the visitor key"| KEY
+    KEY --> GEMINI
+
+    BODY -->|"proxy, without any key"| API
+    API --> WORKER
+    WORKER --> APP
+    APP --> AUTH
+    APP --> MODELS
+    APP --> STOREAD
+    STOREAD --> KV
+    STOREAD --> FILE
+    STOREAD --> MEM
+    APP -->|"server key only"| GEMINI
+    APP --> STORE
+```
+
+## Transport policy
+
+```mermaid
+flowchart TD
+    START["Analyse button pressed"] --> KEY{"The visitor supplied a Gemini key"}
+    KEY -- "yes" --> DIRECT["Direct transport - send the built body with x-goog-api-key"]
+    KEY -- "no" --> PROXY{"A service is configured and offers the proxy"}
+    PROXY -- "no" --> DEMO["Bundled demo lesson"]
+    PROXY -- "yes" --> SEND["Send the same body to the service"]
+    SEND --> FALLBACK{"The model answered"}
+    FALLBACK -- "no, the model is retired" --> NEXT["The service tries the next published model"]
+    NEXT --> SEND
+    FALLBACK -- "yes" --> PARSE["Parse the answer in the browser"]
+    DIRECT --> PARSE
+    DEMO --> PARSE
+    PARSE --> RESULT["Render the lesson"]
+```
+
+## Service data model
+
+```mermaid
+erDiagram
+    USER ||--o{ PROGRESS : owns
+    USER ||--o{ LIBRARY_ITEM : saves
+    USER }o--o{ CLASSROOM : joins
+    CLASSROOM ||--o{ CLASSROOM : "shared by code"
+
+    USER {
+        string id PK
+        string email UK
+        string displayName
+        string salt
+        string passwordHash
+        string createdAt
+    }
+
+    PROGRESS {
+        string userId PK
+        number best
+        number sessions
+        string last
+        object answered
+        string updatedAt
+    }
+
+    LIBRARY_ITEM {
+        string id PK
+        string userId FK
+        string title
+        string summary
+        string sourceName
+        string model
+        object analysis
+        string createdAt
+    }
+
+    CLASSROOM {
+        string code PK
+        string name
+        string ownerId FK
+        string ownerName
+        array members
+        string createdAt
+    }
 ```
 
 ## Delivery pipeline

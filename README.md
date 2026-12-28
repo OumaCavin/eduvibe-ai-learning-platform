@@ -12,6 +12,7 @@
 | Cloudflare Workers | <https://eduvibe-ai-learning-platform.cavin-otieno012.workers.dev/> |
 **Interactive demo:** <https://oumacavin.github.io/eduvibe-ai-learning-platform/demo.html>
 **Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+**Production readiness:** [docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md)
 **Screenshots:** [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)
 
 Both addresses serve the same build. GitHub Pages is published by the
@@ -22,8 +23,10 @@ PDF, an image, a video or an audio file and the platform analyses it with the Ge
 works out how that material should best be presented, and builds a learning path, a concept map, a quiz with
 explanations and an exportable study sheet.
 
-The whole application is static: HTML, CSS and vanilla JavaScript. There is no server,
-no database and no build step required to run it.
+The whole client is static: HTML, CSS and vanilla JavaScript. There is no build step
+required to run it. An optional service in `service/` adds accounts, a lesson library,
+progress that follows a learner between devices, a classroom view and a key isolated
+analysis proxy. Everything works without it.
 
 ## What it does
 
@@ -36,6 +39,11 @@ no database and no build step required to run it.
 | Export | The full analysis downloads as a markdown study sheet |
 | Offline capable | A service worker caches the shell, and a web app manifest makes the site installable |
 | Demo mode | The bundled sample lesson works with no API key and no network |
+| Accounts | Email and passphrase, stretched with PBKDF2, an opaque bearer token and no cookies |
+| Lesson library | Saved lessons live on the account, are searchable and can be reopened or exported |
+| Progress across devices | The client pushes its record and stores the merged answer the service returns |
+| Classroom view | A teacher creates a classroom, shares a six character code and watches the roster |
+| Key isolated proxy | The same request body can be sent through the service, which owns the Gemini key |
 | Accessible | Built against WCAG 2.2 AA: keyboard operation, visible focus, live regions, labelled controls, reduced motion |
 | Deployable | Published to GitHub Pages by a GitHub Actions workflow |
 
@@ -128,25 +136,76 @@ Content-Type: application/json
 The key travels in a header rather than a query string, so it never reaches the URL, the
 browser history or an access log.
 
+## The optional service
+
+The browser builds the Gemini request body once and can carry it in one of two ways: it
+sends it directly with a key the visitor supplies, or it hands it to the service, which
+owns the key. A visitor supplied key always wins, the proxy is the fallback, and the
+bundled demo content is the last resort. Switching a deployment from the first to the
+second is a configuration change, not a rewrite.
+
+```mermaid
+flowchart TD
+    START["Analyse button pressed"] --> KEY{"The visitor supplied a Gemini key"}
+    KEY -- "yes" --> DIRECT["Direct transport - send the built body with x-goog-api-key"]
+    KEY -- "no" --> PROXY{"A service is configured and offers the proxy"}
+    PROXY -- "no" --> DEMO["Bundled demo lesson"]
+    PROXY -- "yes" --> SEND["Send the same body to the service"]
+    SEND --> FALLBACK{"The model answered"}
+    FALLBACK -- "no, the model is retired" --> NEXT["The service tries the next published model"]
+    NEXT --> SEND
+    FALLBACK -- "yes" --> PARSE["Parse the answer in the browser"]
+    DIRECT --> PARSE
+    DEMO --> PARSE
+    PARSE --> RESULT["Render the lesson"]
+```
+
+Point a browser at a service in three ways, in order of precedence:
+
+1. the settings dialog, which keeps the address in that browser only;
+2. `config.json` next to `index.html`, which is the deployment default;
+3. nothing, which leaves the application running on the browser alone.
+
+```bash
+cd service
+npm test                       # 16 service checks
+node src/node-server.js        # development service on http://127.0.0.1:8787
+node test/e2e.js               # 23 browser checks, needs Playwright
+```
+
+The full operational detail is in [docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md).
+
 ## Project structure
 
 ```mermaid
 flowchart TD
     ROOT["eduvibe-ai-learning-platform"]
-    ROOT --> HTML["index.html - landing page, upload workflow and results"]
+    ROOT --> HTML["index.html - landing page, upload workflow, library, classrooms and results"]
     ROOT --> DEMOPAGE["demo.html - interactive sample lesson"]
     ROOT --> NOTFOUND["404.html - custom error page"]
     ROOT --> STYLES["styles"]
     STYLES --> MAINCSS["main.css - base tokens, layout and sections"]
     STYLES --> COMPCSS["components.css - upload, results, quiz, dialogs"]
+    STYLES --> SERVCSS["service.css - library, classrooms, account dialog"]
     ROOT --> SCRIPTS["scripts"]
     SCRIPTS --> MAINJS["main.js - application controller"]
     SCRIPTS --> GEMJS["gemini-integration.js - Gemini client"]
+    SCRIPTS --> APICJS["api-client.js - service client"]
+    SCRIPTS --> ACCTJS["account.js - account dialog"]
+    SCRIPTS --> LIBJS["library.js - lesson library"]
+    SCRIPTS --> CLASSJS["classroom.js - classroom view"]
     SCRIPTS --> DEMOJS["demo-data.js - sample analysis content"]
+    ROOT --> SERVICE["service"]
+    SERVICE --> WORKER["src/worker.js - Cloudflare Worker"]
+    SERVICE --> APPJS["src/app.js - router, CORS and handlers"]
+    SERVICE --> AUTHJS["src/auth.js - accounts and tokens"]
+    SERVICE --> MODELSJS["src/models.js - progress, library, classrooms"]
+    SERVICE --> STORAGEJS["src/storage.js - memory, file and KV adapters"]
     ROOT --> DOCS["docs"]
     DOCS --> ARCH["ARCHITECTURE.md - diagram index"]
+    DOCS --> PROD["PRODUCTION_READINESS.md - how to run it"]
     ROOT --> ASSETS["assets - icons and social image"]
-    ROOT --> CONFIG["package.json, manifest.webmanifest, sw.js, robots.txt, sitemap.xml, LICENSE"]
+    ROOT --> CONFIG["package.json, config.json, manifest.webmanifest, sw.js, robots.txt, sitemap.xml, LICENSE"]
 ```
 
 ## Repository rules
@@ -170,6 +229,10 @@ The repository is public and GitHub Pages serves the project site at
 <https://oumacavin.github.io/eduvibe-ai-learning-platform/>. A push to `main` runs
 [the deployment workflow](.github/workflows/pages.yml): it validates the repository
 rules, assembles `dist/` and publishes the artifact to the `github-pages` environment.
+
+The service is a separate deployment. See
+[docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md) for the Cloudflare Worker
+steps, the environment variables and the production checklist.
 
 ## Models
 
@@ -195,6 +258,9 @@ Google advises against shipping API keys in browser code. This project is a stat
 client-side application, so the key is held in `sessionStorage` for the lifetime of the
 tab and is never written to the repository or to a URL. Before using a key on a public
 deployment, restrict it in AI Studio to the Gemini API and to the deployment origin.
+
+If you run the optional service, the key stays on the server instead and the browser
+never holds it at all.
 
 ## Author
 

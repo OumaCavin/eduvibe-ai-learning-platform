@@ -1,0 +1,13 @@
+flowchart TD
+    START["Analyse button pressed"] --> KEY{"The visitor supplied a Gemini key"}
+    KEY -- "yes" --> DIRECT["Direct transport - send the built body with x-goog-api-key"]
+    KEY -- "no" --> PROXY{"A service is configured and offers the proxy"}
+    PROXY -- "no" --> DEMO["Bundled demo lesson"]
+    PROXY -- "yes" --> SEND["Send the same body to the service"]
+    SEND --> FALLBACK{"The model answered"}
+    FALLBACK -- "no, the model is retired" --> NEXT["The service tries the next published model"]
+    NEXT --> SEND
+    FALLBACK -- "yes" --> PARSE["Parse the answer in the browser"]
+    DIRECT --> PARSE
+    DEMO --> PARSE
+    PARSE --> RESULT["Render the lesson"]

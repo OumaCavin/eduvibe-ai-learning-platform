@@ -1,0 +1,43 @@
+erDiagram
+    USER ||--o{ PROGRESS : owns
+    USER ||--o{ LIBRARY_ITEM : saves
+    USER }o--o{ CLASSROOM : joins
+    CLASSROOM ||--o{ CLASSROOM : "shared by code"
+
+    USER {
+        string id PK
+        string email UK
+        string displayName
+        string salt
+        string passwordHash
+        string createdAt
+    }
+
+    PROGRESS {
+        string userId PK
+        number best
+        number sessions
+        string last
+        object answered
+        string updatedAt
+    }
+
+    LIBRARY_ITEM {
+        string id PK
+        string userId FK
+        string title
+        string summary
+        string sourceName
+        string model
+        object analysis
+        string createdAt
+    }
+
+    CLASSROOM {
+        string code PK
+        string name
+        string ownerId FK
+        string ownerName
+        array members
+        string createdAt
+    }

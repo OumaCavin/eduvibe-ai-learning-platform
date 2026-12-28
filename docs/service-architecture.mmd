@@ -1,0 +1,58 @@
+flowchart TB
+    subgraph BROWSER["Browser"]
+        UI["index.html - upload, lesson, library, classrooms"]
+        MAIN["scripts/main.js - application controller"]
+        CLIENT["scripts/gemini-integration.js - GeminiClient"]
+        API["scripts/api-client.js - EduVibeService"]
+        STORE[("localStorage - token, progress, service address")]
+    end
+
+    subgraph SEAM["One request body, two transports"]
+        BODY["buildRequestBody - inline media and schema"]
+        PARSE["buildAnalysis - normalise the JSON answer"]
+    end
+
+    subgraph DIRECT["Direct transport"]
+        KEY["x-goog-api-key - visitor supplied key"]
+    end
+
+    subgraph PROXY["Service transport"]
+        WORKER["service/src/worker.js - Cloudflare Worker"]
+        APP["service/src/app.js - router and CORS"]
+        AUTH["service/src/auth.js - PBKDF2 and bearer tokens"]
+        MODELS["service/src/models.js - progress, library, classrooms"]
+        STOREAD["service/src/storage.js - storage interface"]
+    end
+
+    subgraph BACKEND["Backends"]
+        KV[("Cloudflare KV")]
+        FILE[("JSON file")]
+        MEM[("Memory")]
+    end
+
+    subgraph EXTERNAL["Third party"]
+        GEMINI["Gemini API - generateContent"]
+    end
+
+    UI --> MAIN
+    MAIN --> CLIENT
+    MAIN --> API
+    MAIN --> STORE
+    CLIENT --> BODY
+    BODY --> PARSE
+    PARSE --> MAIN
+
+    BODY -->|"direct, with the visitor key"| KEY
+    KEY --> GEMINI
+
+    BODY -->|"proxy, without any key"| API
+    API --> WORKER
+    WORKER --> APP
+    APP --> AUTH
+    APP --> MODELS
+    APP --> STOREAD
+    STOREAD --> KV
+    STOREAD --> FILE
+    STOREAD --> MEM
+    APP -->|"server key only"| GEMINI
+    APP --> STORE
