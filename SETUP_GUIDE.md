@@ -42,20 +42,22 @@ project publicly, restrict the key in AI Studio:
 
 | Model | Notes |
 | --- | --- |
-| `gemini-3.1-pro-preview` | Default, current Pro tier model |
-| `gemini-4-carbon` | Strongest reasoning model |
-| `gemini-4-neon` | Balanced reasoning model |
-| `gemini-3.8-flash` | Fast and stable |
-| `gemini-3.6-flash` | Stable general purpose |
+| `gemini-3.1-pro-preview` | Default. The current Pro tier preview model |
+| `gemini-4-carbon` | Strongest reasoning model for complex software engineering and multimodal knowledge work |
+| `gemini-4-neon` | Frontier level intelligence with fast end to end task completion |
+| `gemini-3.8-flash` | Fast, stable and multimodal |
+| `gemini-3.6-flash` | Stable general purpose model |
 | `gemini-3.5-flash-lite` | Lowest cost |
 
 The previously used `gemini-3-pro-preview` identifier has been retired by Google, so it
-is no longer offered.
+is no longer offered. If the selected model is no longer served, the client continues
+with the next published model instead of failing the request.
 
 ### Limits
 
-- One request carries at most 20 MB of inline media, so batches of large files are
-  split by the client.
+- One analysis carries at most 40 MB of inline media. Google documents an inline limit
+  of 100 MB per request payload, and 50 MB for a single PDF; the project keeps a smaller
+  budget because the browser holds the encoded bytes in memory before sending them.
 - Rate limits are applied per project and per model tier, and are visible in AI Studio.
 
 ## Supported files
@@ -67,7 +69,7 @@ is no longer offered.
 | Video | `.mp4` |
 | Audio | `.mp3` |
 
-Maximum 50 MB per file and five files per session.
+Maximum 40 MB per file, 40 MB of media per analysis and five files per session.
 
 ## Project commands
 

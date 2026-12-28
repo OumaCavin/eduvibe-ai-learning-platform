@@ -27,7 +27,7 @@ and type, and can be removed before the analysis starts.
 
 ## Generated lesson
 
-![The learning profile with visual, auditory and kinesthetic scores](screenshots/06-learning-profile.png)
+![The suggested emphasis with visual, auditory and kinesthetic scores](screenshots/06-learning-profile.png)
 
 ![Summary, difficulty, study time and key topics](screenshots/07-results-summary.png)
 

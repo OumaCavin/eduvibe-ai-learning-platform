@@ -6,11 +6,14 @@ flowchart TD
     E -- "no" --> F["Use the bundled demo analysis"]
     E -- "yes" --> G["Send the structured request to the Gemini API"]
     G --> H{"The response succeeded"}
-    H -- "no" --> I["Retry with exponential backoff up to three attempts"]
-    I --> H
-    H -- "yes" --> J["Normalise and validate the JSON analysis"]
-    F --> K["Render the lesson"]
-    J --> K
-    K --> L["Render the learning profile"]
-    L --> M["Export the study notes"]
-    M --> N["Store the progress on the device"]
+    H -- "no" --> I{"The chosen model is still served"}
+    I -- "yes" --> J["Retry with exponential backoff up to three attempts"]
+    J --> H
+    I -- "no" --> K["Continue with the next published model"]
+    K --> G
+    H -- "yes" --> L["Normalise and validate the JSON analysis"]
+    F --> M["Render the lesson"]
+    L --> M
+    M --> N["Render the suggested emphasis"]
+    N --> O["Export the study notes"]
+    O --> P["Store the progress on the device"]

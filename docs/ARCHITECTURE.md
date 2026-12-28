@@ -23,7 +23,7 @@ they stay valid when copied into a document that uses fenced blocks.
 | [ci-cd-pipeline.mmd](ci-cd-pipeline.mmd) | Flowchart | How does a commit reach the live site? |
 | [user-journey.mmd](user-journey.mmd) | User journey | How does a learner feel along the way? |
 | [technology-stack.mmd](technology-stack.mmd) | Mind map | What does the project stand on? |
-| [content-type-matrix.mmd](content-type-matrix.mmd) | Quadrant | How do content types map to learning styles? |
+| [content-type-matrix.mmd](content-type-matrix.mmd) | Quadrant | How do content types map to a presentation emphasis? |
 | [analysis-cost-model.mmd](analysis-cost-model.mmd) | Pie | Where does the analysis time go? |
 | [requirement-traceability.mmd](requirement-traceability.mmd) | Requirement | Which requirement is met by which element? |
 | [roadmap.mmd](roadmap.mmd) | Gantt | What is planned and in what order? |
@@ -57,14 +57,17 @@ flowchart TD
     E -- "no" --> F["Use the bundled demo analysis"]
     E -- "yes" --> G["Send the structured request to the Gemini API"]
     G --> H{"The response succeeded"}
-    H -- "no" --> I["Retry with exponential backoff up to three attempts"]
-    I --> H
-    H -- "yes" --> J["Normalise and validate the JSON analysis"]
-    F --> K["Render the lesson"]
-    J --> K
-    K --> L["Render the learning profile"]
-    L --> M["Export the study notes"]
-    M --> N["Store the progress on the device"]
+    H -- "no" --> I{"The chosen model is still served"}
+    I -- "yes" --> J["Retry with exponential backoff up to three attempts"]
+    J --> H
+    I -- "no" --> K["Continue with the next published model"]
+    K --> G
+    H -- "yes" --> L["Normalise and validate the JSON analysis"]
+    F --> M["Render the lesson"]
+    L --> M
+    M --> N["Render the suggested emphasis"]
+    N --> O["Export the study notes"]
+    O --> P["Store the progress on the device"]
 ```
 
 ## Security boundary

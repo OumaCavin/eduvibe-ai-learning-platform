@@ -2,9 +2,9 @@ C4Component
     Container_Boundary(web, "EduVibe web application") {
         Component(upload, "Upload workflow", "index.html and main.js", "Accepts drag and drop or keyboard selected files, validates them and reports rejections with a reason")
         Component(settings, "Settings dialog", "index.html and main.js", "Collects the tab scoped API key and the model choice")
-        Component(profile, "Learning profile", "main.js", "Renders the visual, auditory and kinesthetic scores for the analysed material")
+        Component(profile, "Presentation emphasis", "main.js", "Renders the visual, auditory and kinesthetic scores that describe how the analysed material should be presented")
         Component(renderer, "Results renderer", "main.js", "Builds the summary, learning path, quiz, applications and export actions")
-        Component(client, "Gemini client", "gemini-integration.js", "Constructs the request, sends it with the key header, retries and normalises the response")
+        Component(client, "Gemini client", "gemini-integration.js", "Constructs the request, sends it with the key header, retries, continues with another published model when one is retired, and normalises the response")
         Component(catalogue, "Demo catalogue", "demo-data.js", "Provides the bundled sample analysis and demo page content")
         Component(worker, "Service worker", "sw.js", "Caches the application shell for offline use and never caches API traffic")
     }
@@ -18,4 +18,4 @@ C4Component
     Rel(renderer, client, "Requests an analysis")
     Rel(renderer, catalogue, "Falls back to the sample analysis")
     Rel(client, gemini, "Sends inline media", "HTTPS")
-    Rel(renderer, profile, "Supplies the style scores")
+    Rel(renderer, profile, "Supplies the emphasis scores")

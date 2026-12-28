@@ -25,10 +25,10 @@ to a bundled sample lesson when no key is configured.
 1. **Multimodal analysis** - documents, images, video and audio are all read by a
    multimodal model, so a photograph of a whiteboard works as well as a lecture handout.
 2. **Structured lesson generation** - a schema constrained response means the platform
-   always receives an objective, a path, a style profile and assessable questions
+   always receives an objective, a path, a presentation profile and assessable questions
    instead of free form prose.
-3. **Adaptive learning style** - the analysis returns visual, auditory and kinesthetic
-   scores that shape how the lesson is presented.
+3. **Adaptive presentation** - the analysis returns visual, auditory and kinesthetic
+   scores that describe how the material itself should be presented.
 4. **Explanations, not just scores** - every generated question carries an explanation,
    so a wrong answer teaches.
 5. **Accessible and offline** - the interface is built against WCAG 2.2 AA, and a

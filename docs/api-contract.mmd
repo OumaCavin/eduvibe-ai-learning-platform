@@ -8,3 +8,4 @@ sequenceDiagram
     App->>API: generationConfig with responseMimeType and responseSchema
     API-->>App: candidates with parts carrying text
     Note over App: The key never appears in a URL or in the request path
+    Note over App: A 404 for a retired model moves the request to the next published model

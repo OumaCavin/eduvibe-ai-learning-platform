@@ -16,6 +16,9 @@ sequenceDiagram
     Ctrl->>Client: Analyse the files with an abort signal
     Client->>Client: Base64 encode the inline media
     Client->>Gemini: POST generateContent with the key header
+    Gemini-->>Client: HTTP 404, the chosen model is no longer served
+    Client->>Client: Continue with the next published model
+    Client->>Gemini: POST generateContent with the next model
     Gemini-->>Client: Candidates carrying a JSON payload
     Client->>Client: Normalise fields and coerce types
     Client-->>Ctrl: Analysis object
