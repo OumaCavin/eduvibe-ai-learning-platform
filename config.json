@@ -1,0 +1,5 @@
+{
+  "serviceUrl": "",
+  "serviceNote": "Leave serviceUrl empty to run without a service. Set it to the public address of your EduVibe service to enable the lesson library, cross-device progress sync and classrooms.",
+  "author": "Cavin Otieno (OumaCavin)"
+}

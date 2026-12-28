@@ -17,6 +17,7 @@ const FILES = [
     "index.html",
     "demo.html",
     "404.html",
+    "config.json",
     "favicon.svg",
     "manifest.webmanifest",
     "sw.js",
