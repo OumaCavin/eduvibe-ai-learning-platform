@@ -7,20 +7,37 @@
 
 const GEMINI_API_ROOT = "https://generativelanguage.googleapis.com/v1beta/models";
 
+// Model identifiers and the descriptions published by Google. The list is
+// ordered from the strongest reasoning model down to the lowest cost one, and
+// it doubles as the fallback order when a model is retired.
 const GEMINI_MODELS = [
-    { id: "gemini-3.1-pro-preview", label: "Gemini 3.1 Pro Preview - current Pro tier model" },
-    { id: "gemini-4-carbon", label: "Gemini 4 Carbon - strongest reasoning model" },
-    { id: "gemini-4-neon", label: "Gemini 4 Neon - balanced reasoning model" },
-    { id: "gemini-3.8-flash", label: "Gemini 3.8 Flash - fast, stable, multimodal" },
-    { id: "gemini-3.6-flash", label: "Gemini 3.6 Flash - stable general model" },
+    { id: "gemini-3.1-pro-preview", label: "Gemini 3.1 Pro Preview - the current Pro tier preview model" },
+    { id: "gemini-4-carbon", label: "Gemini 4 Carbon - strongest reasoning model for complex software engineering and multimodal knowledge work" },
+    { id: "gemini-4-neon", label: "Gemini 4 Neon - frontier level intelligence with fast end to end task completion" },
+    { id: "gemini-3.8-flash", label: "Gemini 3.8 Flash - fast, stable and multimodal" },
+    { id: "gemini-3.6-flash", label: "Gemini 3.6 Flash - stable general purpose model" },
     { id: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash-Lite - lowest cost" }
 ];
 
-// The Gemini API caps a single request at 20 MB. Base64 encoding expands the
-// payload by roughly a third, so the app keeps the raw budget below that.
-const MAX_INLINE_BYTES = 14 * 1024 * 1024;
+// Google documents an inline media limit of 100 MB per request payload, and
+// 50 MB for a single PDF. The browser carries the encoded bytes through memory
+// before they are sent, so this project keeps a smaller working budget of
+// 40 MB of raw material per analysis and rejects anything larger up front
+// rather than failing after the upload.
+const MAX_FILE_BYTES = 40 * 1024 * 1024;
+const MAX_REQUEST_BYTES = 40 * 1024 * 1024;
+const MAX_FILES = 5;
 
+// Text formats are inlined as text rather than as media, so they do not count
+// against the media budget.
 const TEXT_EXTENSIONS = ["txt", "md", "csv", "json"];
+
+const EDUVIBE_LIMITS = {
+    maxFileBytes: MAX_FILE_BYTES,
+    maxRequestBytes: MAX_REQUEST_BYTES,
+    maxFiles: MAX_FILES,
+    textExtensions: TEXT_EXTENSIONS
+};
 
 const ANALYSIS_SCHEMA = {
     type: "OBJECT",
@@ -73,13 +90,30 @@ const ANALYSIS_SCHEMA = {
 class GeminiClient {
     constructor(apiKey, model) {
         this.apiKey = apiKey || "";
-        this.model = model || GEMINI_MODELS[0].id;
+        this.preferredModel = model || GEMINI_MODELS[0].id;
+        this.activeModel = null;
         this.maxAttempts = 3;
         this.baseDelay = 900;
     }
 
     get hasKey() {
         return typeof this.apiKey === "string" && this.apiKey.trim().length > 0;
+    }
+
+    // The model that actually answered the request. It can differ from the
+    // preferred model when the preferred one is no longer served.
+    get model() {
+        return this.activeModel || this.preferredModel;
+    }
+
+    // The preferred model first, then the remaining published models. If the
+    // preferred model is retired the request moves on instead of failing.
+    candidateModels() {
+        const ids = GEMINI_MODELS.map(function (model) { return model.id; });
+        const ordered = [this.preferredModel].concat(ids.filter(function (id) {
+            return id !== this.preferredModel;
+        }.bind(this)));
+        return ordered.filter(function (id) { return ids.indexOf(id) !== -1; });
     }
 
     async analyzeFiles(files, options) {
@@ -101,7 +135,7 @@ class GeminiClient {
         };
 
         onStep("Sending the material to Gemini");
-        const raw = await this.requestWithRetry(body, signal, onStep);
+        const raw = await this.requestWithFallback(body, signal, onStep);
         const text = this.extractText(raw);
 
         onStep("Building your lesson");
@@ -123,16 +157,16 @@ class GeminiClient {
                 continue;
             }
 
-            if (inlineBytes + file.size > MAX_INLINE_BYTES) {
+            if (inlineBytes + file.size > MAX_REQUEST_BYTES) {
                 throw new Error(
-                    "The combined size of the selected files is too large for a single Gemini request. " +
-                    "Analyse them in smaller batches."
+                    "The selected files add up to more than the " + Math.round(MAX_REQUEST_BYTES / 1024 / 1024) +
+                    " MB that one analysis can carry. Analyse them in smaller batches."
                 );
             }
 
             inlineBytes += file.size;
             const base64 = await this.readAsBase64(file);
-            parts.push({ inline_data: { mime_type: file.type || "application/octet-stream", data: base64 } });
+            parts.push({ inlineData: { mimeType: file.type || "application/octet-stream", data: base64 } });
             parts.push({ text: "The previous part is the file " + file.name + ". Treat it as educational material." });
         }
 
@@ -142,7 +176,10 @@ class GeminiClient {
                 "Return a learning analysis: a summary, key topics, learning objectives, difficulty,",
                 "estimated reading time, a suggested learning style with visual/auditory/kinesthetic scores,",
                 "an ordered learning path, suggested interactive elements, assessment questions with options,",
-                "correct answers and explanations, real world applications and prerequisite knowledge."
+                "correct answers and explanations, real world applications and prerequisite knowledge.",
+                "The learning style and the style scores describe how the material itself should be presented,",
+                "for example a diagram heavy topic or a discussion heavy topic. They are a presentation",
+                "recommendation for this content, not a judgement about the reader."
             ].join(" ")
         });
 
@@ -161,8 +198,40 @@ class GeminiClient {
         });
     }
 
-    async requestWithRetry(body, signal, onStep) {
-        const url = GEMINI_API_ROOT + "/" + encodeURIComponent(this.model) + ":generateContent";
+    // Tries the preferred model and, when that model is no longer served,
+    // continues with the other published models instead of failing the request.
+    async requestWithFallback(body, signal, onStep) {
+        const candidates = this.candidateModels();
+        let lastError = null;
+
+        for (let index = 0; index < candidates.length; index++) {
+            const model = candidates[index];
+
+            if (index > 0) {
+                onStep("Switching to " + model + " because the previous model is unavailable");
+            }
+
+            try {
+                const raw = await this.requestWithRetry(body, model, signal, onStep);
+                this.activeModel = model;
+                return raw;
+            } catch (error) {
+                lastError = error;
+                const status = error && error.cause ? error.cause.status : null;
+
+                if (status === 404) {
+                    continue;
+                }
+
+                throw error;
+            }
+        }
+
+        throw lastError || new Error("No available Gemini model answered the request.");
+    }
+
+    async requestWithRetry(body, model, signal, onStep) {
+        const url = GEMINI_API_ROOT + "/" + encodeURIComponent(model) + ":generateContent";
         let lastError = null;
 
         for (let attempt = 1; attempt <= this.maxAttempts; attempt++) {
@@ -237,7 +306,7 @@ class GeminiClient {
 
     parseJson(text) {
         let cleaned = String(text || "").trim();
-        cleaned = cleaned.replace(/^[```]jsons*/i, "").replace(/[```]$/, "").trim();
+        cleaned = cleaned.replace(/^[\x60\x60\x60]jsons*/i, "").replace(/[\x60\x60\x60]$/, "").trim();
         const start = cleaned.indexOf("{");
         const end = cleaned.lastIndexOf("}");
         if (start !== -1 && end > start) {
@@ -343,4 +412,5 @@ class GeminiClient {
 if (typeof window !== "undefined") {
     window.GeminiClient = GeminiClient;
     window.GEMINI_MODELS = GEMINI_MODELS;
+    window.EDUVIBE_LIMITS = EDUVIBE_LIMITS;
 }
