@@ -1,0 +1,21 @@
+name = "eduvibe-service"
+main = "src/worker.js"
+compatibility_date = "2026-01-01"
+
+# EduVibe service - Cloudflare Worker configuration
+# Author: Cavin Otieno (OumaCavin)
+
+# The origin that is allowed to call the service. Use "*" only for local
+# development.
+[vars]
+ALLOWED_ORIGINS = "https://oumacavin.github.io"
+
+# Set the service side Gemini key with a secret, never with a variable:
+#   npx wrangler secret put GEMINI_API_KEY
+
+# The key value store that holds accounts, library entries, progress and
+# classrooms. Replace the identifier with the namespace created for this
+# project.
+[[kv_namespaces]]
+binding = "EDUVIBE_KV"
+id = "replace-with-your-kv-namespace-id"

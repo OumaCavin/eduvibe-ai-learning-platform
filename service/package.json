@@ -1,0 +1,24 @@
+{
+  "name": "eduvibe-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "EduVibe service: accounts, progress sync, material library, classrooms and an optional Gemini proxy",
+  "main": "src/worker.js",
+  "scripts": {
+    "start": "node src/node-server.js",
+    "dev": "node src/node-server.js",
+    "test": "node --test test/service.test.js"
+  },
+  "keywords": [
+    "eduvibe",
+    "learning",
+    "gemini",
+    "api"
+  ],
+  "author": "Cavin Otieno <cavin.otieno012@gmail.com>",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
