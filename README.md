@@ -1,22 +1,47 @@
 # EduVibe - AI-Powered Multimodal Learning Platform
 
-[![Pages deploy](https://github.com/OumaCavin/eduvibe-ai-learning-platform/actions/workflows/pages.yml/badge.svg)](https://github.com/OumaCavin/eduvibe-ai-learning-platform/actions/workflows/pages.yml)
-[![Repository rules](https://github.com/OumaCavin/eduvibe-ai-learning-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/OumaCavin/eduvibe-ai-learning-platform/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+<p align="center">
+  <img src="assets/og-image.svg" alt="EduVibe - AI-Powered Multimodal Learning Platform" width="640">
+</p>
+
+<p align="center">
+  <a href="https://developer.mozilla.org/en-US/docs/Web/HTML"><img alt="HTML5" src="https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white"></a>
+  <a href="https://developer.mozilla.org/en-US/docs/Web/CSS"><img alt="CSS3" src="https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white"></a>
+  <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript"><img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black"></a>
+  <a href="https://nodejs.org"><img alt="Node.js" src="https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white"></a>
+  <a href="https://ai.google.dev/gemini-api"><img alt="Gemini API" src="https://img.shields.io/badge/Gemini%20API-8E75B2?style=flat-square&logo=google&logoColor=white"></a>
+  <a href="https://workers.cloudflare.com"><img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare%20Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white"></a>
+  <a href="https://github.com/features/actions"><img alt="GitHub Actions" src="https://img.shields.io/badge/GitHub%20Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white"></a>
+  <a href="https://pages.github.com"><img alt="GitHub Pages" src="https://img.shields.io/badge/GitHub%20Pages-111827?style=flat-square&logo=github&logoColor=white"></a>
+  <a href="https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps"><img alt="PWA" src="https://img.shields.io/badge/PWA-5A0FC8?style=flat-square"></a>
+  <a href="https://playwright.dev"><img alt="Playwright" src="https://img.shields.io/badge/Playwright-2EAD33?style=flat-square&logo=playwright&logoColor=white"></a>
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-blue?style=flat-square"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/OumaCavin/eduvibe-ai-learning-platform/actions/workflows/pages.yml"><img alt="Pages deploy" src="https://github.com/OumaCavin/eduvibe-ai-learning-platform/actions/workflows/pages.yml/badge.svg"></a>
+  <a href="https://github.com/OumaCavin/eduvibe-ai-learning-platform/actions/workflows/ci.yml"><img alt="Repository rules" src="https://github.com/OumaCavin/eduvibe-ai-learning-platform/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/OumaCavin/eduvibe-ai-learning-platform/actions/workflows/service-deploy.yml"><img alt="Service deploy" src="https://github.com/OumaCavin/eduvibe-ai-learning-platform/actions/workflows/service-deploy.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg"></a>
+</p>
 
 ## Live deployments
 
-| Deployment | Address |
-| --- | --- |
-| GitHub Pages (canonical) | <https://oumacavin.github.io/eduvibe-ai-learning-platform/> |
-| Cloudflare Workers | <https://eduvibe-ai-learning-platform.cavin-otieno012.workers.dev/> |
-**Interactive demo:** <https://oumacavin.github.io/eduvibe-ai-learning-platform/demo.html>
+| Deployment | Address | Published by | State |
+| --- | --- | --- | --- |
+| GitHub Pages, canonical | <https://oumacavin.github.io/eduvibe-ai-learning-platform/> | [pages.yml](.github/workflows/pages.yml) | Current. Every push to `main` is published here. |
+| GitHub Pages, interactive demo | <https://oumacavin.github.io/eduvibe-ai-learning-platform/demo.html> | [pages.yml](.github/workflows/pages.yml) | Current. The sample lesson needs no key and no network. |
+| Cloudflare Workers, service tier | published by [service-deploy.yml](.github/workflows/service-deploy.yml) | [service-deploy.yml](.github/workflows/service-deploy.yml) | Pipeline ready. The worker is published once `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set on the repository. |
+| Cloudflare Workers, static mirror | <https://eduvibe-ai-learning-platform.cavin-otieno012.workers.dev/> | Cloudflare dashboard | An earlier build of the static site. GitHub Pages carries the current build. |
+
 **Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 **Production readiness:** [docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md)
 **Screenshots:** [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)
 
-Both addresses serve the same build. GitHub Pages is published by the
-[deployment workflow](.github/workflows/pages.yml) on every push to `main`.
+The static site is the canonical deployment. It is a static build with no
+server component, so GitHub Pages serves it directly. The service tier is
+separate and optional: it adds accounts, the lesson library, cross device
+progress, classrooms and a Gemini proxy that keeps the key off the client.
 
 EduVibe turns any educational material into a personalised, interactive lesson. Upload a
 PDF, an image, a video or an audio file and the platform analyses it with the Gemini API,
@@ -173,6 +198,9 @@ cd service
 npm test                       # 16 service checks
 node src/node-server.js        # development service on http://127.0.0.1:8787
 node test/e2e.js               # 23 browser checks, needs Playwright
+
+# from the repository root, against a published address
+node service/test/deployment-check.js https://oumacavin.github.io/eduvibe-ai-learning-platform/
 ```
 
 The full operational detail is in [docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md).
@@ -189,6 +217,7 @@ flowchart TD
     STYLES --> MAINCSS["main.css - base tokens, layout and sections"]
     STYLES --> COMPCSS["components.css - upload, results, quiz, dialogs"]
     STYLES --> SERVCSS["service.css - library, classrooms, account dialog"]
+    STYLES --> FONTCSS["fonts.css - the self hosted typeface"]
     ROOT --> SCRIPTS["scripts"]
     SCRIPTS --> MAINJS["main.js - application controller"]
     SCRIPTS --> GEMJS["gemini-integration.js - Gemini client"]
@@ -197,15 +226,25 @@ flowchart TD
     SCRIPTS --> LIBJS["library.js - lesson library"]
     SCRIPTS --> CLASSJS["classroom.js - classroom view"]
     SCRIPTS --> DEMOJS["demo-data.js - sample analysis content"]
+    SCRIPTS --> BUILDJS["build.js - assembles the static artifact"]
+    SCRIPTS --> VALIDJS["validate-repo.js - enforces the repository rules"]
     ROOT --> SERVICE["service"]
     SERVICE --> WORKER["src/worker.js - Cloudflare Worker"]
     SERVICE --> APPJS["src/app.js - router, CORS and handlers"]
     SERVICE --> AUTHJS["src/auth.js - accounts and tokens"]
     SERVICE --> MODELSJS["src/models.js - progress, library, classrooms"]
     SERVICE --> STORAGEJS["src/storage.js - memory, file and KV adapters"]
+    SERVICE --> NODESERVER["src/node-server.js - the development adapter"]
+    SERVICE --> TESTS["test - unit checks, browser checks and the deployment check"]
+    ROOT --> WORKFLOWS[".github/workflows"]
+    WORKFLOWS --> CIYML["ci.yml - repository rules and diagram rendering"]
+    WORKFLOWS --> PAGESYML["pages.yml - the static deployment"]
+    WORKFLOWS --> SERVICEYML["service-deploy.yml - the Cloudflare Workers deployment"]
+    WORKFLOWS --> VERIFYYML["verify-deployment.yml - the published deployment check"]
     ROOT --> DOCS["docs"]
     DOCS --> ARCH["ARCHITECTURE.md - diagram index"]
     DOCS --> PROD["PRODUCTION_READINESS.md - how to run it"]
+    DOCS --> SHOTS["SCREENSHOTS.md - the captured gallery"]
     ROOT --> ASSETS["assets - icons and social image"]
     ROOT --> CONFIG["package.json, config.json, manifest.webmanifest, sw.js, robots.txt, sitemap.xml, LICENSE"]
 ```
@@ -219,7 +258,8 @@ The project is checked automatically on every push:
 - no vendor or agent identity strings appear in any tracked file;
 - no Chinese language characters appear in any tracked file;
 - every `.mmd` file holds raw Mermaid syntax with no Markdown wrapper, fences or headers;
-- every internal link and anchor in the HTML resolves to a real target.
+- every internal link and anchor in the HTML resolves to a real target;
+- every diagram is rendered during the build, so a diagram that cannot be drawn fails the run.
 
 ```bash
 npm run validate
@@ -227,14 +267,30 @@ npm run validate
 
 ## Deployment
 
-The repository is public and GitHub Pages serves the project site at
-<https://oumacavin.github.io/eduvibe-ai-learning-platform/>. A push to `main` runs
-[the deployment workflow](.github/workflows/pages.yml): it validates the repository
-rules, assembles `dist/` and publishes the artifact to the `github-pages` environment.
+Three workflows cover the delivery, and each one owns a single job.
 
-The service is a separate deployment. See
-[docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md) for the Cloudflare Worker
-steps, the environment variables and the production checklist.
+| Workflow | Trigger | Job |
+| --- | --- | --- |
+| [ci.yml](.github/workflows/ci.yml) | Every push and pull request | Enforces the repository rules, runs the service checks and renders every Mermaid diagram |
+| [pages.yml](.github/workflows/pages.yml) | Every push to `main` | Validates the rules, assembles `dist/` and publishes the artifact to GitHub Pages |
+| [service-deploy.yml](.github/workflows/service-deploy.yml) | Every push to `main` that touches `service/` | Publishes the service tier to Cloudflare Workers and checks that it answers |
+| [verify-deployment.yml](.github/workflows/verify-deployment.yml) | After the Pages workflow succeeds | Opens the published address in a real browser, checks it, and captures the screenshot gallery |
+
+The service workflow needs two repository secrets and one repository variable:
+
+| Name | Kind | Purpose |
+| --- | --- | --- |
+| `CLOUDFLARE_API_TOKEN` | secret | A token with the Workers and KV edit permissions |
+| `CLOUDFLARE_ACCOUNT_ID` | secret | The account that owns the worker |
+| `SERVICE_URL` | variable | The published service address, used for the environment link |
+| `UPDATE_SCREENSHOTS` | variable | Set to `true` to let the verification workflow commit a refreshed gallery |
+
+Without the Cloudflare secrets the service workflow reports that it could not
+publish and stops, so the checks stay green on a fork or on a repository that has
+not been set up yet. The static site is unaffected.
+
+See [docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md) for the worker
+setup, the key value namespace and the production checklist.
 
 ## Models
 
