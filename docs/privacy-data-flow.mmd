@@ -1,0 +1,27 @@
+flowchart LR
+    subgraph DEVICE["The visitor device"]
+        FILES["Uploaded files"]
+        KEY["Gemini key in sessionStorage"]
+        TOKEN["Bearer token in localStorage"]
+        PROGRESS["Progress in localStorage"]
+        CACHE["Service worker cache"]
+    end
+
+    subgraph EDGE["The published edge"]
+        PAGES["GitHub Pages serves the shell"]
+    end
+
+    subgraph SERVICE["The optional service"]
+        ACC["Accounts and stretched passphrases"]
+        LIB["Saved lessons"]
+        CLASS["Classrooms and rosters"]
+        SERVERKEY["Gemini key held as a Worker secret"]
+    end
+
+    FILES -->|"sent only while an analysis runs"| GEMINI["Gemini API"]
+    KEY -->|"sent in the x-goog-api-key header"| GEMINI
+    PROGRESS -->|"synced when an account exists"| ACC
+    TOKEN -->|"sent as a bearer token"| SERVICE
+    FILES -->|"handed to the proxy when a service is configured"| SERVICE
+    SERVERKEY -->|"never leaves the service"| GEMINI
+    EDGE --> CACHE

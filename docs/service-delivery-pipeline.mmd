@@ -1,0 +1,10 @@
+flowchart TD
+    PUSH["A push to main that touches service/"] --> CHECKS["Service checks"]
+    CHECKS --> UNIT["The service unit checks run"]
+    UNIT --> DRY["A wrangler dry run validates the worker configuration"]
+    DRY --> CREDS{"Are the Cloudflare credentials set on the repository?"}
+    CREDS -- "no" --> NOTE["Report that the service was not published and stop"]
+    CREDS -- "yes" --> PUBLISH["Publish the worker"]
+    PUBLISH --> HEALTH["Poll the published health endpoint"]
+    HEALTH -->|"the service answers"| DONE["The service tier is live"]
+    HEALTH -->|"the service stays silent"| WARN["Fail the run and report the address"]

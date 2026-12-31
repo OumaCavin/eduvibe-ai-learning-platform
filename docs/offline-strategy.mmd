@@ -1,0 +1,12 @@
+flowchart TD
+    REQ["The browser requests a resource"] --> SW["The service worker intercepts the request"]
+    SW --> KIND{"What kind of resource is it?"}
+    KIND -- "the styles, the scripts and the font" --> CACHEFIRST["Serve from the cache and refresh in the background"]
+    KIND -- "the images and the icons" --> CACHEFIRST
+    KIND -- "the documents and the navigation" --> NETWORK["Go to the network first"]
+    NETWORK -->|"the network answers"| UPDATE["Store the fresh copy and return it"]
+    NETWORK -->|"the network is unreachable"| FALLBACK["Return the cached shell"]
+    CACHEFIRST --> REFRESH["Refresh the cached copy for the next visit"]
+    UPDATE --> DONE["The request is answered"]
+    FALLBACK --> DONE
+    REFRESH --> DONE

@@ -1,0 +1,15 @@
+flowchart TD
+    START["Analyse button pressed"] --> KEY{"Does the visitor supply a Gemini key?"}
+    KEY -- "yes" --> DIRECT["Direct transport to the Gemini API"]
+    KEY -- "no" --> PROXY{"Is a service configured and does it offer the proxy?"}
+    PROXY -- "no" --> DEMO["Bundled demo analysis"]
+    PROXY -- "yes" --> SEND["Send the same request body to the service"]
+    SEND --> ANSWER{"Did the model answer?"}
+    ANSWER -- "yes" --> PARSE["Parse and validate the structured response"]
+    ANSWER -- "no, the model was retired" --> NEXT["Ask for the next published model"]
+    NEXT --> SEND
+    ANSWER -- "no, the request failed" --> FALLBACK["Fall back to the demo analysis and explain why"]
+    DIRECT --> PARSE
+    DEMO --> PARSE
+    FALLBACK --> PARSE
+    PARSE --> RESULT["Render the lesson and name where it came from"]

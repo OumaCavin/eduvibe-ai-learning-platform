@@ -1,0 +1,16 @@
+flowchart TD
+    DEPLOY["The Pages workflow publishes the site"] --> TRIGGER["The verification workflow starts"]
+    TRIGGER --> ADDRESS["Resolve the published address"]
+    ADDRESS --> BROWSER["Open the address in a real browser"]
+    BROWSER --> SURFACE["Check the sections, the manifest and the skip link"]
+    SURFACE --> STRUCTURE["Check that the lesson sits before the footer"]
+    STRUCTURE --> BEHAVIOUR["Choose a file and produce a lesson"]
+    BEHAVIOUR --> FOCUS["Check that the reading position moves onto the lesson"]
+    FOCUS --> PRINT["Check that the print view keeps only the lesson"]
+    PRINT --> HEALTH{"Did every check pass and did the page stay quiet?"}
+    HEALTH -- "yes" --> CAPTURE["Capture the gallery from the live address"]
+    HEALTH -- "no" --> FAIL["Fail the run and report the check"]
+    CAPTURE --> GALLERY["Write the captures to docs/screenshots"]
+    GALLERY --> OPTIN{"Is the gallery update allowed?"}
+    OPTIN -- "yes" --> COMMIT["Commit the captures as OumaCavin"]
+    OPTIN -- "no" --> KEEP["Keep the captures as a build artifact"]

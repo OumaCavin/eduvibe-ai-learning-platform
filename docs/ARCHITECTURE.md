@@ -31,6 +31,12 @@ they stay valid when copied into a document that uses fenced blocks.
 | [service-architecture.mmd](service-architecture.mmd) | Flowchart | How does the service split from the browser? |
 | [proxy-transport.mmd](proxy-transport.mmd) | Flowchart | Which transport carries a request? |
 | [service-data-model.mmd](service-data-model.mmd) | Entity relationship | What does the service store? |
+| [service-delivery-pipeline.mmd](service-delivery-pipeline.mmd) | Flowchart | How does the service tier reach Cloudflare Workers? |
+| [verification-pipeline.mmd](verification-pipeline.mmd) | Flowchart | How is a published deployment checked and captured? |
+| [transport-fallback.mmd](transport-fallback.mmd) | Flowchart | What happens when a transport or a model fails? |
+| [offline-strategy.mmd](offline-strategy.mmd) | Flowchart | How does the service worker serve cached resources? |
+| [privacy-data-flow.mmd](privacy-data-flow.mmd) | Flowchart | Where does each kind of data live and travel? |
+| [accessibility-model.mmd](accessibility-model.mmd) | Mind map | How is the accessibility target met? |
 
 ## System context
 
@@ -107,20 +113,43 @@ flowchart LR
 ```mermaid
 flowchart TD
     ROOT["eduvibe-ai-learning-platform"]
-    ROOT --> HTML["index.html - landing page, upload workflow and results"]
+    ROOT --> HTML["index.html - landing page, upload workflow, library, classrooms and results"]
     ROOT --> DEMOPAGE["demo.html - interactive sample lesson"]
     ROOT --> NOTFOUND["404.html - custom error page"]
     ROOT --> STYLES["styles"]
     STYLES --> MAINCSS["main.css - base tokens, layout and sections"]
     STYLES --> COMPCSS["components.css - upload, results, quiz, dialogs"]
+    STYLES --> SERVCSS["service.css - library, classrooms, account dialog"]
+    STYLES --> FONTCSS["fonts.css - the self hosted typeface"]
     ROOT --> SCRIPTS["scripts"]
     SCRIPTS --> MAINJS["main.js - application controller"]
     SCRIPTS --> GEMJS["gemini-integration.js - Gemini client"]
+    SCRIPTS --> APICJS["api-client.js - service client"]
+    SCRIPTS --> ACCTJS["account.js - account dialog"]
+    SCRIPTS --> LIBJS["library.js - lesson library"]
+    SCRIPTS --> CLASSJS["classroom.js - classroom view"]
     SCRIPTS --> DEMOJS["demo-data.js - sample analysis content"]
+    SCRIPTS --> BUILDJS["build.js - assembles the static artifact"]
+    SCRIPTS --> VALIDJS["validate-repo.js - enforces the repository rules"]
+    ROOT --> SERVICE["service"]
+    SERVICE --> WORKER["src/worker.js - Cloudflare Worker"]
+    SERVICE --> APPJS["src/app.js - router, CORS and handlers"]
+    SERVICE --> AUTHJS["src/auth.js - accounts and tokens"]
+    SERVICE --> MODELSJS["src/models.js - progress, library, classrooms"]
+    SERVICE --> STORAGEJS["src/storage.js - memory, file and KV adapters"]
+    SERVICE --> NODESERVER["src/node-server.js - the development adapter"]
+    SERVICE --> TESTS["test - unit checks, browser checks and the deployment check"]
+    ROOT --> WORKFLOWS[".github/workflows"]
+    WORKFLOWS --> CIYML["ci.yml - repository rules and diagram rendering"]
+    WORKFLOWS --> PAGESYML["pages.yml - the static deployment"]
+    WORKFLOWS --> SERVICEYML["service-deploy.yml - the Cloudflare Workers deployment"]
+    WORKFLOWS --> VERIFYYML["verify-deployment.yml - the published deployment check"]
     ROOT --> DOCS["docs"]
     DOCS --> ARCH["ARCHITECTURE.md - diagram index"]
+    DOCS --> PROD["PRODUCTION_READINESS.md - how to run it"]
+    DOCS --> SHOTS["SCREENSHOTS.md - the captured gallery"]
     ROOT --> ASSETS["assets - icons and social image"]
-    ROOT --> CONFIG["package.json, manifest.webmanifest, sw.js, robots.txt, sitemap.xml, LICENSE"]
+    ROOT --> CONFIG["package.json, config.json, manifest.webmanifest, sw.js, robots.txt, sitemap.xml, LICENSE"]
 ```
 
 ## Service architecture
@@ -267,4 +296,150 @@ flowchart LR
     ARTIFACT --> PAGES["Deploy to GitHub Pages"]
     PAGES --> LIVE["Public site"]
     LIVE -->|"issues reported"| DEV
+```
+
+## Service delivery pipeline
+
+The static site and the service tier are published by two separate workflows, so a
+change to the service never rebuilds the site and a change to the site never
+redeploys the worker.
+
+```mermaid
+flowchart TD
+    PUSH["A push to main that touches service/"] --> CHECKS["Service checks"]
+    CHECKS --> UNIT["The service unit checks run"]
+    UNIT --> DRY["A wrangler dry run validates the worker configuration"]
+    DRY --> CREDS{"Are the Cloudflare credentials set on the repository?"}
+    CREDS -- "no" --> NOTE["Report that the service was not published and stop"]
+    CREDS -- "yes" --> PUBLISH["Publish the worker"]
+    PUBLISH --> HEALTH["Poll the published health endpoint"]
+    HEALTH -->|"the service answers"| DONE["The service tier is live"]
+    HEALTH -->|"the service stays silent"| WARN["Fail the run and report the address"]
+```
+
+## Verification pipeline
+
+Every published address is opened in a real browser and checked before the
+gallery is refreshed, so a broken deployment is caught by the pipeline rather
+than by a visitor.
+
+```mermaid
+flowchart TD
+    DEPLOY["The Pages workflow publishes the site"] --> TRIGGER["The verification workflow starts"]
+    TRIGGER --> ADDRESS["Resolve the published address"]
+    ADDRESS --> BROWSER["Open the address in a real browser"]
+    BROWSER --> SURFACE["Check the sections, the manifest and the skip link"]
+    SURFACE --> STRUCTURE["Check that the lesson sits before the footer"]
+    STRUCTURE --> BEHAVIOUR["Choose a file and produce a lesson"]
+    BEHAVIOUR --> FOCUS["Check that the reading position moves onto the lesson"]
+    FOCUS --> PRINT["Check that the print view keeps only the lesson"]
+    PRINT --> HEALTH{"Did every check pass and did the page stay quiet?"}
+    HEALTH -- "yes" --> CAPTURE["Capture the gallery from the live address"]
+    HEALTH -- "no" --> FAIL["Fail the run and report the check"]
+    CAPTURE --> GALLERY["Write the captures to docs/screenshots"]
+    GALLERY --> OPTIN{"Is the gallery update allowed?"}
+    OPTIN -- "yes" --> COMMIT["Commit the captures as OumaCavin"]
+    OPTIN -- "no" --> KEEP["Keep the captures as a build artifact"]
+```
+
+## Transport fallback
+
+The browser never lets a failed request leave the visitor with nothing. Each
+transport falls back to the next one, and the lesson always names its source.
+
+```mermaid
+flowchart TD
+    START["Analyse button pressed"] --> KEY{"Does the visitor supply a Gemini key?"}
+    KEY -- "yes" --> DIRECT["Direct transport to the Gemini API"]
+    KEY -- "no" --> PROXY{"Is a service configured and does it offer the proxy?"}
+    PROXY -- "no" --> DEMO["Bundled demo analysis"]
+    PROXY -- "yes" --> SEND["Send the same request body to the service"]
+    SEND --> ANSWER{"Did the model answer?"}
+    ANSWER -- "yes" --> PARSE["Parse and validate the structured response"]
+    ANSWER -- "no, the model was retired" --> NEXT["Ask for the next published model"]
+    NEXT --> SEND
+    ANSWER -- "no, the request failed" --> FALLBACK["Fall back to the demo analysis and explain why"]
+    DIRECT --> PARSE
+    DEMO --> PARSE
+    FALLBACK --> PARSE
+    PARSE --> RESULT["Render the lesson and name where it came from"]
+```
+
+## Offline strategy
+
+The service worker keeps the shell available without a network and still picks
+up a new deployment on the next visit.
+
+```mermaid
+flowchart TD
+    REQ["The browser requests a resource"] --> SW["The service worker intercepts the request"]
+    SW --> KIND{"What kind of resource is it?"}
+    KIND -- "the styles, the scripts and the font" --> CACHEFIRST["Serve from the cache and refresh in the background"]
+    KIND -- "the images and the icons" --> CACHEFIRST
+    KIND -- "the documents and the navigation" --> NETWORK["Go to the network first"]
+    NETWORK -->|"the network answers"| UPDATE["Store the fresh copy and return it"]
+    NETWORK -->|"the network is unreachable"| FALLBACK["Return the cached shell"]
+    CACHEFIRST --> REFRESH["Refresh the cached copy for the next visit"]
+    UPDATE --> DONE["The request is answered"]
+    FALLBACK --> DONE
+    REFRESH --> DONE
+```
+
+## Privacy and data flow
+
+```mermaid
+flowchart LR
+    subgraph DEVICE["The visitor device"]
+        FILES["Uploaded files"]
+        KEY["Gemini key in sessionStorage"]
+        TOKEN["Bearer token in localStorage"]
+        PROGRESS["Progress in localStorage"]
+        CACHE["Service worker cache"]
+    end
+
+    subgraph EDGE["The published edge"]
+        PAGES["GitHub Pages serves the shell"]
+    end
+
+    subgraph SERVICE["The optional service"]
+        ACC["Accounts and stretched passphrases"]
+        LIB["Saved lessons"]
+        CLASS["Classrooms and rosters"]
+        SERVERKEY["Gemini key held as a Worker secret"]
+    end
+
+    FILES -->|"sent only while an analysis runs"| GEMINI["Gemini API"]
+    KEY -->|"sent in the x-goog-api-key header"| GEMINI
+    PROGRESS -->|"synced when an account exists"| ACC
+    TOKEN -->|"sent as a bearer token"| SERVICE
+    FILES -->|"handed to the proxy when a service is configured"| SERVICE
+    SERVERKEY -->|"never leaves the service"| GEMINI
+    EDGE --> CACHE
+```
+
+## Accessibility model
+
+```mermaid
+mindmap
+  root((WCAG 2.2 AA))
+    Keyboard
+      Skip link to the main region
+      Every control reachable and operable
+      A visible focus ring on every interactive element
+      The reading position moves onto a generated lesson
+    Structure
+      One page level heading
+      Headings in a sensible order
+      Sections labelled by their own headings
+    Perception
+      Contrast above the AA ratio
+      Text that does not rely on colour alone
+      A theme that follows the system setting
+    Motion
+      Reduced motion is respected
+      Smooth scrolling is switched off when it is asked for
+    Assistive technology
+      Live regions announce the progress and the toasts
+      Dialogs trap the focus and close on Escape
+      Every control carries an accessible name
 ```

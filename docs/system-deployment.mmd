@@ -17,12 +17,11 @@ C4Deployment
     }
 
     System_Ext(gemini, "Gemini API", "Google multimodal model service")
-    System_Ext(fonts, "Google Fonts", "Web font delivery")
 
-    Rel(maintainer, repository, "Pushes commits", "HTTPS")
-    Rel(repository, runner, "Triggers the workflows", "HTTPS")
-    Rel(runner, pages, "Publishes the artifact", "HTTPS")
-    Rel(learner, browser, "Opens the published site", "HTTPS")
-    Rel(browser, pages, "Downloads the shell and the assets", "HTTPS")
-    Rel(browser, fonts, "Loads the typeface", "HTTPS")
-    Rel(browser, gemini, "Sends the analysis request", "HTTPS")
+    Rel(maintainer, source, "Pushes commits", "HTTPS")
+    Rel(source, validate, "Triggers the workflows", "HTTPS")
+    Rel(validate, site, "Publishes the artifact", "HTTPS")
+    Rel(learner, app, "Opens the published site", "HTTPS")
+    Rel(app, site, "Downloads the shell and the assets", "HTTPS")
+    Rel(app, cache, "Reads and writes", "Local storage")
+    Rel(app, gemini, "Sends the analysis request", "HTTPS")
