@@ -1,18 +1,18 @@
 # EduVibe screenshots
 
-Every image below was captured from the live deployment with a headless
-browser, not mocked up. The set is published with the repository so the
-README, the issue tracker and the submission page can all point at the same
-evidence.
+Every image below was captured from the live deployment with a real browser, not
+mocked up. The captures are produced by `service/test/deployment-check.js`, which
+also checks that the published address loads and behaves, so the gallery and the
+health of the deployment are verified together.
 
 - Primary deployment: <https://oumacavin.github.io/eduvibe-ai-learning-platform/>
-- Cloudflare Workers mirror: <https://eduvibe-ai-learning-platform.cavin-otieno012.workers.dev/>
+- Interactive demo: <https://oumacavin.github.io/eduvibe-ai-learning-platform/demo.html>
 
-The captures were taken against the published site after the typeface was
-moved into the repository. The font is served from the application itself,
-the offline copy holds the same shell, and the run recorded no console error
-outside the request of the configuration file that cannot be answered while
-the network is down.
+Regenerate the whole set with:
+
+```bash
+node service/test/deployment-check.js https://oumacavin.github.io/eduvibe-ai-learning-platform/ docs/screenshots
+```
 
 ## Landing page
 
@@ -24,10 +24,10 @@ the network is down.
 
 The drop zone accepts drag and drop. The control of the zone is the file
 input, so the zone is labelled and the keyboard reaches the control that
-opens the picker. Files are listed with their size and type, and can be
-removed before the analysis starts.
+opens the picker. When no Gemini key is connected, the page says so before a
+file is chosen, and offers the one action that changes it.
 
-![Upload section](screenshots/03-upload-section.png)
+![The upload section with the demo mode notice](screenshots/03-upload-section.png)
 
 ![A file selected and ready to analyse](screenshots/04-file-selected.png)
 
@@ -35,7 +35,10 @@ removed before the analysis starts.
 
 ## Generated lesson
 
-![The suggested emphasis with visual, auditory and kinesthetic scores](screenshots/06-learning-profile.png)
+The lesson opens directly under the navigation, and the reading position moves
+onto its heading so a keyboard user and a screen reader both land on it.
+
+![The suggested emphasis with visual, auditory and kinesthetic scores](screenshots/06-learning-emphasis.png)
 
 ![Summary, difficulty, study time and key topics](screenshots/07-results-summary.png)
 
@@ -53,22 +56,32 @@ the progress of the learner and survives the reload.
 
 ![Applications, prerequisites and the export actions](screenshots/11-results-applications.png)
 
-## Settings dialog
+## Dialogs
 
 The key is held in the tab, the model list carries the current identifiers, and the
 client-side key warning is stated in the product rather than hidden in the docs.
+The account dialog explains what an account adds and what it needs.
 
 ![The Gemini connection dialog](screenshots/12-settings-dialog.png)
 
+![The account dialog](screenshots/13-account-dialog.png)
+
+## Library and classrooms
+
+The lesson library keeps the lessons of the learner, and the classroom view
+shows the roster a teacher shares with a code.
+
+![The lesson library](screenshots/14-library-section.png)
+
+![The classroom view and the shared code](screenshots/15-classrooms-section.png)
+
 ## Interactive demo page
 
-![The demo learning path](screenshots/13-demo-learning-path.png)
+The sample lesson runs with no key and no network, and every tab is interactive.
 
-![The demo quiz](screenshots/14-demo-quiz.png)
+![The whole demo page](screenshots/16-demo-page.png)
 
-![The visual summary](screenshots/15-demo-visual-summary.png)
-
-![The progress tracker after a simulated session](screenshots/16-demo-progress-tracker.png)
+![The interactive quiz tab of the demo](screenshots/23-demo-interactive-quiz.png)
 
 ## Dark mode and small screens
 
@@ -84,28 +97,20 @@ against the dark surface and raised where it failed.
 
 ![The upload section on a phone](screenshots/20-mobile-upload.png)
 
-![The demo page on a phone](screenshots/21-mobile-demo.png)
+## Print and offline
 
-## Deployments
+Printing keeps only the lesson, so the browser print dialog produces a clean
+study sheet rather than the whole marketing page.
 
-Both addresses serve the same build and the same typeface.
-
-![The same application served from the Cloudflare Workers deployment](screenshots/22-workers-deployment.png)
-
-![The custom error page served for an unknown path](screenshots/23-custom-404-page.png)
-
-## Library and classrooms
-
-The lesson library keeps the lessons of the learner, and the classroom view
-shows the roster a teacher shares with a code.
-
-![The lesson library of the signed in learner](screenshots/24-library.png)
-
-![The classroom view and the shared code](screenshots/25-classrooms.png)
-
-## Offline
+![The print view with only the generated lesson](screenshots/21-print-study-sheet.png)
 
 The service worker holds the shell and the typeface, so the application opens
 and reads the same way when the network is gone.
 
-![The shell served from the cache while the network is down](screenshots/26-offline-shell.png)
+![The shell served from the cache while the network is down](screenshots/25-offline-shell.png)
+
+## Deployment and error handling
+
+![The published address](screenshots/22-deployment-address.png)
+
+![The custom error page served for an unknown path](screenshots/24-custom-404-page.png)

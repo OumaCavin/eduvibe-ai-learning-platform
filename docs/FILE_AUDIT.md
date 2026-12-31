@@ -24,5 +24,5 @@ was done about it.
 - Every `.mmd` file starts with a Mermaid keyword and holds no fence and no
   header, so GitHub renders the file directly.
 - The service checks and the e2e checks pass.
-- The published site answers on both deployments, serves the typeface from its
-  own origin and holds no console error.
+- The published site answers, serves the typeface from its own origin and holds no
+  console error. The check runs against the live address on every deployment.

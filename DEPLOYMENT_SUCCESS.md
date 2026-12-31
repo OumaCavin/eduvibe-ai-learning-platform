@@ -46,15 +46,17 @@ flowchart TD
 | Deployment | Address | How it is published |
 | --- | --- | --- |
 | GitHub Pages (canonical) | <https://oumacavin.github.io/eduvibe-ai-learning-platform/> | The GitHub Actions workflow validates the repository rules, assembles `dist/` and deploys it to the `github-pages` environment |
-| Cloudflare Workers | <https://eduvibe-ai-learning-platform.cavin-otieno012.workers.dev/> | The same build served from a Cloudflare Worker |
+| Cloudflare Workers (static mirror) | <https://eduvibe-ai-learning-platform.cavin-otieno012.workers.dev/> | An earlier build of the static site, published from the Cloudflare dashboard |
+| Cloudflare Workers (service tier) | published by the service workflow | The service workflow publishes the worker and checks that it answers |
 
 **Interactive demo**: <https://oumacavin.github.io/eduvibe-ai-learning-platform/demo.html>
 **Architecture**: <https://oumacavin.github.io/eduvibe-ai-learning-platform/docs/ARCHITECTURE.md>
 **Screenshots**: <https://oumacavin.github.io/eduvibe-ai-learning-platform/docs/SCREENSHOTS.md>
 
-The twenty-four captures in `docs/screenshots/` were taken from these live addresses
-with a headless browser, so the published gallery and the running product cannot drift
-apart.
+The twenty-five captures in `docs/screenshots/` were taken from the published address
+with a real browser by `service/test/deployment-check.js`, which checks the live site
+while it captures it. The published gallery and the running product therefore cannot
+drift apart.
 
 ## Manual deployment
 

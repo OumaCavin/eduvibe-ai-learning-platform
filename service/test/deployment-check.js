@@ -16,7 +16,7 @@
 //
 // The script exits with a non zero status when a check fails.
 
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { launchBrowser } from "./browser.js";
 
@@ -275,6 +275,14 @@ async function main() {
     await darkPage.goto(baseUrl + "demo.html", { waitUntil: "domcontentloaded", timeout: 60000 });
     await darkPage.waitForTimeout(1200);
     await captureFull(darkPage, "16-demo-page.png");
+
+    // The interactive tabs of the sample lesson.
+    const quizTab = await darkPage.locator("#tab-quiz").count();
+    if (quizTab) {
+        await darkPage.click("#tab-quiz");
+        await darkPage.waitForTimeout(700);
+        await capture(darkPage, "23-demo-interactive-quiz.png");
+    }
     await darkContext.close();
 
     // The small screen layouts.
@@ -304,6 +312,26 @@ async function main() {
     await capture(mobilePage, "20-mobile-upload.png");
     await mobileContext.close();
 
+    // The custom error page and the offline shell.
+    const errorContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const errorPage = await errorContext.newPage();
+    await errorPage.goto(baseUrl + "a-page-that-does-not-exist", { waitUntil: "domcontentloaded", timeout: 60000 });
+    await errorPage.waitForTimeout(900);
+    await capture(errorPage, "24-custom-404-page.png");
+
+    // The service worker keeps the shell available without a network.
+    await errorPage.goto(baseUrl, { waitUntil: "networkidle", timeout: 60000 });
+    await errorPage.waitForTimeout(2000);
+    await errorContext.setOffline(true);
+    await errorPage.reload({ waitUntil: "domcontentloaded", timeout: 60000 }).catch(function () { });
+    await errorPage.waitForTimeout(1200);
+    const offline = await errorPage.evaluate(function () {
+        return (document.querySelector("h1") || {}).textContent || "";
+    });
+    check("the cached shell is served while offline", offline.length > 0, offline);
+    await capture(errorPage, "25-offline-shell.png");
+    await errorContext.close();
+
     // The published address itself.
     const addressContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const addressPage = await addressContext.newPage();
@@ -313,20 +341,6 @@ async function main() {
     await addressContext.close();
 
     await browser.close();
-
-    await writeFile(
-        join(outputDirectory, "CAPTURED.md"),
-        [
-            "# Captured from the published deployment",
-            "",
-            "These files were captured from " + baseUrl + " by",
-            "`service/test/deployment-check.js` on " + new Date().toISOString().slice(0, 10) + ".",
-            "",
-            ...captured.map(function (name) { return "- " + name; }),
-            ""
-        ].join("\n"),
-        "utf8"
-    );
 
     console.log("\n" + results.passed + " passed, " + results.failed + " failed");
     console.log(captured.length + " captures written to " + outputDirectory);

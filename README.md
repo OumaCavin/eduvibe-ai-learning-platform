@@ -61,7 +61,9 @@ analysis proxy. Everything works without it.
 | Structured analysis | A JSON schema constrains the model response into topics, objectives, a path and assessment questions |
 | Presentation emphasis | The model judges how visual, auditory and hands-on the material should be, and the scores are rendered as animated bars |
 | Interactive lesson | Summary, key topics, learning path, quiz with explanations, real world applications and prerequisites |
-| Export | The full analysis downloads as a markdown study sheet |
+| Export | The full analysis downloads as a markdown study sheet, and the print view keeps only the lesson |
+| Honest fallbacks | The upload area says when a demo lesson will be used and offers the one action that changes it |
+| Reading position | A finished lesson takes the focus, so a keyboard user and a screen reader land on it |
 | Offline capable | A service worker caches the shell and the typeface, and a web app manifest makes the site installable |
 | Demo mode | The bundled sample lesson works with no API key and no network |
 | Accounts | Email and passphrase, stretched with PBKDF2, an opaque bearer token and no cookies |
@@ -99,16 +101,23 @@ and the multi representation study in
 
 ![Landing page](docs/screenshots/01-landing-hero.png)
 
+![The upload area says plainly that a demo lesson will be used](docs/screenshots/03-upload-section.png)
+
 ![A generated lesson with a learning path and a quiz](docs/screenshots/07-results-summary.png)
 
 ![A wrong answer marked with the explanation shown](docs/screenshots/09-results-quiz-wrong.png)
 
+![Printing keeps only the lesson, so the print dialog gives a study sheet](docs/screenshots/21-print-study-sheet.png)
+
 ![The mobile navigation panel](docs/screenshots/19-mobile-navigation.png)
 
-The full set of twenty-six captures, including the dark theme, the small screen
-layouts, the library, the classrooms, the offline shell and both deployments,
-is published in [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md). Every capture was
-taken against the live site with a headless browser.
+The full set of twenty-five captures, including the dark theme, the small screen
+layouts, the library, the classrooms, the account and settings dialogs, the
+custom error page, the offline shell and the print view, is published in
+[docs/SCREENSHOTS.md](docs/SCREENSHOTS.md). Every capture was taken against the
+live site with a real browser by
+[`service/test/deployment-check.js`](service/test/deployment-check.js), which
+checks the published address while it captures.
 
 ## Quick start
 

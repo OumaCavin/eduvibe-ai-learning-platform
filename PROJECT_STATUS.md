@@ -55,15 +55,22 @@
 - [x] **Inline icon set** - SVG symbols replace the icon font CDN, removing a render blocking request
 - [x] **Installable** - a web app manifest and a service worker make the site installable and usable offline
 - [x] **Runtime configuration** - a deployment points the browser at a service with `config.json`, and a visitor can override it in the settings dialog
+- [x] **Reading position** - a finished lesson takes the focus, so a keyboard user and a screen reader land on it instead of on the top of the page
+- [x] **Honest fallbacks** - the upload area says when a demo lesson will be used and offers the one action that changes it
+- [x] **Print study sheet** - printing keeps only the lesson, so the print dialog gives a clean sheet rather than the whole page
+- [x] **Navigation to the lesson** - the navigation offers the generated lesson once it exists
 
 ### Delivery
 
 - [x] **Public repository** - GitHub Pages is available on public repositories under the free plan
 - [x] **Deployment workflow** - validation, build and publish run on every push to `main`
 - [x] **Quality workflow** - the repository rules and the service checks run on every push and pull request
-- [x] **Diagram suite** - twenty four Mermaid diagrams in `docs/`, indexed by [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- [x] **Screenshot gallery** - twenty four captures from the live deployments in [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)
-- [x] **Mirror deployment** - the same build served from Cloudflare Workers at <https://eduvibe-ai-learning-platform.cavin-otieno012.workers.dev/>
+- [x] **Diagram suite** - thirty Mermaid diagrams in `docs/`, indexed by [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- [x] **Screenshot gallery** - twenty-five captures from the live deployment in [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)
+- [x] **Service deployment pipeline** - a push that touches `service/` publishes the worker to Cloudflare Workers and checks that it answers
+- [x] **Deployment verification** - the published address is opened in a real browser and checked on every deployment
+- [x] **Diagram rendering in CI** - every Mermaid diagram is drawn during the build, so a diagram that cannot be rendered fails the run
+- [x] **Mirror deployment** - an earlier static build is still served from Cloudflare Workers at <https://eduvibe-ai-learning-platform.cavin-otieno012.workers.dev/>
 - [x] **Search and error pages** - `robots.txt`, `sitemap.xml` and a custom `404.html`
 
 ## Repository layout

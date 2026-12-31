@@ -18,7 +18,8 @@ run them, what has been verified, and where the honest limits are.
 | Progress across devices | Shipped | The client pushes its record and stores the merged answer | 23 browser checks |
 | Lesson library | Shipped | Saved lessons live on the account and follow the learner | 23 browser checks |
 | Classroom view | Shipped | A six character code, a roster and a refresh control | 23 browser checks |
-| Offline use | Shipped | The service worker caches the shell and falls back to it | Manual review |
+| Offline use | Shipped | The service worker caches the shell and falls back to it | The deployment check serves the cached shell with the network down |
+| Published deployment | Shipped | The address is opened in a real browser and checked after every publication | 20 deployment checks |
 
 ## The transport seam
 
@@ -214,6 +215,20 @@ GEMINI_API_KEY=your-key ALLOWED_ORIGINS=* node src/node-server.js
 
 ### Deploying the service to Cloudflare Workers
 
+The service is published by the workflow, so a push to `main` that touches `service/`
+is enough. The workflow needs three repository settings:
+
+| Name | Kind | Purpose |
+| --- | --- | --- |
+| `CLOUDFLARE_API_TOKEN` | secret | A token with the Workers and KV edit permissions |
+| `CLOUDFLARE_ACCOUNT_ID` | secret | The account that owns the worker |
+| `SERVICE_URL` | variable | The published service address, used for the environment link |
+
+Without the two secrets the workflow reports that it could not publish and stops,
+so the checks stay green on a fork or on a repository that has not been set up yet.
+
+To publish by hand instead:
+
 ```bash
 cd service
 npx wrangler kv namespace create EDUVIBE
@@ -221,8 +236,11 @@ npx wrangler secret put GEMINI_API_KEY
 npx wrangler deploy
 ```
 
-`service/wrangler.toml` binds the KV namespace and points the worker at the shared
-application. The browser never learns the service key.
+`service/wrangler.toml` points the worker at the shared application. The KV binding
+is left commented out in the committed file, because a placeholder namespace
+identifier would fail the deployment; the worker runs on in-memory storage until
+the real namespace is created and the block is uncommented. The browser never
+learns the service key.
 
 ## Verification
 
@@ -231,6 +249,7 @@ application. The browser never learns the service key.
 | Repository rules | `npm run validate` | Naming, language, diagram purity, internal links, commit format |
 | Service unit tests | `cd service && npm test` | Accounts, credential rejection, progress merge, library isolation, roster ownership, proxy behaviour, CORS |
 | Browser end to end | `node service/test/e2e.js` | The account, the library, the classrooms and the progress sync in a real browser |
+| Deployment check | `node service/test/deployment-check.js <url>` | The published address, the lesson workflow, the print view, the offline shell, and the screenshot gallery |
 
 The browser suite needs Playwright with a Chromium build, which is not a project
 dependency:
@@ -241,8 +260,10 @@ npx playwright install chromium
 node service/test/e2e.js
 ```
 
-The current run is **16 service checks and 23 browser checks, all passing**, plus the
-repository rules over 95 files.
+The current run is **16 service checks, 23 browser checks and 20 deployment checks,
+all passing**, plus the repository rules over every tracked file. The deployment
+check runs in the pipeline after every publication, against the address the
+visitor actually reaches.
 
 ## Deliberate limits
 
