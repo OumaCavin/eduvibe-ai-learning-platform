@@ -4,14 +4,16 @@
 // Static assets are served network first so a new deployment is picked up
 // immediately, with the cache as the offline fallback. Navigations fall back
 // to the cached shell when the network is unavailable. The Gemini API and
-// the EduVibe service are never cached.
+// the EduVibe service are never cached. The shell carries the typeface, so
+// an offline reader sees the same page as an online one.
 
-const CACHE_VERSION = "eduvibe-v3";
+const CACHE_VERSION = "eduvibe-v4";
 const SHELL = [
     "./",
     "./index.html",
     "./demo.html",
     "./404.html",
+    "./styles/fonts.css",
     "./styles/main.css",
     "./styles/components.css",
     "./styles/service.css",
@@ -24,7 +26,8 @@ const SHELL = [
     "./scripts/demo-data.js",
     "./manifest.webmanifest",
     "./favicon.svg",
-    "./assets/icon.svg"
+    "./assets/icon.svg",
+    "./assets/fonts/inter-latin.woff2"
 ];
 
 self.addEventListener("install", function (event) {

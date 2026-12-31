@@ -87,7 +87,7 @@
     display: grid;
     place-items: center;
     background: color-mix(in srgb, var(--brand-500) 12%, transparent);
-    color: var(--brand-600);
+    color: var(--brand-text);
 }
 
 .file-meta { min-width: 0; flex: 1; }
@@ -189,7 +189,7 @@
 
 .step-list li.done { color: var(--ink-900); }
 .step-list li.done::before { background: var(--success); border-color: var(--success); }
-.step-list li.active { color: var(--brand-700); font-weight: 600; }
+.step-list li.active { color: var(--brand-text); font-weight: 600; }
 .step-list li.active::before { border-color: var(--brand-500); border-right-color: transparent; animation: spin 0.9s linear infinite; }
 
 /* Learning style --------------------------------------------------------- */
@@ -222,7 +222,7 @@
     margin-bottom: 0.6rem;
 }
 
-.style-card-head .icon { color: var(--brand-600); }
+.style-card-head .icon { color: var(--brand-text); }
 .style-track { height: 8px; background: var(--ink-100); border-radius: 999px; overflow: hidden; }
 .style-fill { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, var(--brand-500), var(--accent-500)); transition: width 0.9s cubic-bezier(0.4, 0, 0.2, 1); }
 
@@ -273,7 +273,23 @@
 }
 
 .result-card h3 { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.8rem; }
-.result-card h3 .icon { color: var(--brand-600); }
+
+/* The lesson arrives in stages, so the reader watches it build instead of
+   meeting one wall of content. A reader who asked for less motion gets
+   the whole of it at once. */
+.result-card.reveal {
+    animation: result-reveal 420ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+@keyframes result-reveal {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .result-card.reveal { animation: none; }
+}
+.result-card h3 .icon { color: var(--brand-text); }
 .result-card p { color: var(--ink-500); font-size: 0.95rem; }
 
 .result-summary {
@@ -301,7 +317,7 @@
     text-align: center;
 }
 
-.stat-box .value { display: block; font-size: 1.35rem; font-weight: 700; color: var(--brand-600); }
+.stat-box .value { display: block; font-size: 1.35rem; font-weight: 700; color: var(--brand-text); }
 .stat-box .label { font-size: 0.78rem; color: var(--ink-500); text-transform: uppercase; letter-spacing: 0.05em; }
 
 .topic-list { display: flex; flex-wrap: wrap; gap: 0.45rem; list-style: none; margin: 0; padding: 0; }
@@ -605,8 +621,8 @@
     cursor: pointer;
 }
 
-.element-tab:hover { color: var(--brand-600); }
-.element-tab[aria-selected="true"] { color: var(--brand-600); border-bottom-color: var(--brand-500); }
+.element-tab:hover { color: var(--brand-text); }
+.element-tab[aria-selected="true"] { color: var(--brand-text); border-bottom-color: var(--brand-500); }
 
 .concept-map {
     display: flex;
@@ -644,9 +660,9 @@
     padding: 1rem;
 }
 
-.summary-card h4 { font-size: 0.95rem; color: var(--brand-700); margin-bottom: 0.5rem; }
+.summary-card h4 { font-size: 0.95rem; color: var(--brand-text); margin-bottom: 0.5rem; }
 .summary-card ul { margin: 0; padding-left: 1.1rem; font-size: 0.88rem; color: var(--ink-500); }
-@media (prefers-color-scheme: dark) { .summary-card h4 { color: var(--brand-500); } }
+@media (prefers-color-scheme: dark) { .summary-card h4 { color: var(--brand-text); } }
 
 .progress-head { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.5rem; }
 .demo-progress-track { height: 10px; background: var(--ink-100); border-radius: 999px; overflow: hidden; }
@@ -654,7 +670,7 @@
 
 .demo-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.8rem; margin-top: 1.2rem; }
 .demo-stat { background: var(--ink-50); border: 1px solid var(--ink-300); border-radius: var(--radius-md); padding: 0.9rem; text-align: center; }
-.demo-stat .value { display: block; font-size: 1.5rem; font-weight: 700; color: var(--brand-600); }
+.demo-stat .value { display: block; font-size: 1.5rem; font-weight: 700; color: var(--brand-text); }
 .demo-stat .label { font-size: 0.76rem; color: var(--ink-500); text-transform: uppercase; letter-spacing: 0.05em; }
 
 .demo-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.4rem; }

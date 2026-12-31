@@ -4,7 +4,8 @@
   "description": "AI-Powered Multimodal Learning Platform that turns any educational material into a personalised interactive lesson using the Gemini API",
   "main": "index.html",
   "scripts": {
-    "start": "npx serve . -l 8080",
+    "prestart": "node scripts/build.js",
+    "start": "npx serve dist -l 8080",
     "dev": "npx live-server . -p 8080",
     "build": "node scripts/build.js",
     "validate": "node scripts/validate-repo.js",

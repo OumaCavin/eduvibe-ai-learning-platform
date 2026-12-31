@@ -7,11 +7,15 @@
     --brand-500: #4f46e5;
     --brand-600: #4338ca;
     --brand-700: #3730a3;
+    /* The brand colour as text. On the light surface the brand is dark
+       enough on its own, and on the dark surface it needs a lighter
+       tone of its own to clear the contrast of the text. */
+    --brand-text: #4338ca;
     --accent-500: #7c3aed;
     --accent-600: #6d28d9;
     --ink-900: #111827;
     --ink-700: #374151;
-    --ink-500: #6b7280;
+    --ink-500: #686f7d;
     --ink-300: #d1d5db;
     --ink-100: #f3f4f6;
     --ink-50: #f9fafb;
@@ -39,6 +43,8 @@
 @media (prefers-color-scheme: dark) {
     :root {
         --surface: #111827;
+        /* The brand colour as text on the dark surface. */
+        --brand-text: #a5b4fc;
         --ink-900: #f9fafb;
         --ink-700: #e5e7eb;
         --ink-500: #9ca3af;
@@ -89,7 +95,7 @@ h3 { font-size: 1.15rem; font-weight: 600; }
 p { margin: 0 0 1rem; }
 
 a {
-    color: var(--brand-600);
+    color: var(--brand-text);
     text-decoration-thickness: 1px;
     text-underline-offset: 2px;
 }
@@ -180,7 +186,7 @@ code {
     gap: 0.6rem;
     font-size: 1.35rem;
     font-weight: 800;
-    color: var(--brand-600);
+    color: var(--brand-text);
     text-decoration: none;
     letter-spacing: -0.02em;
 }
@@ -201,7 +207,7 @@ code {
     transition: color var(--transition), border-color var(--transition);
 }
 
-.nav-links a:hover { color: var(--brand-600); border-bottom-color: var(--brand-500); }
+.nav-links a:hover { color: var(--brand-text); border-bottom-color: var(--brand-500); }
 
 /* The call to action keeps its own contrast against the gradient fill */
 .nav-links a.cta-button { color: #fff; border-bottom-color: transparent; }
@@ -223,7 +229,7 @@ code {
     transition: color var(--transition), border-color var(--transition);
 }
 
-.nav-link-button:hover { color: var(--brand-600); border-bottom-color: var(--brand-500); }
+.nav-link-button:hover { color: var(--brand-text); border-bottom-color: var(--brand-500); }
 
 .nav-toggle {
     display: none;
@@ -263,7 +269,7 @@ code {
 
 .secondary-button {
     background: var(--surface);
-    color: var(--brand-600);
+    color: var(--brand-text);
     border-color: var(--brand-500);
 }
 
@@ -324,7 +330,7 @@ code {
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--brand-600);
+    color: var(--brand-text);
     background: color-mix(in srgb, var(--brand-500) 12%, transparent);
     padding: 0.35rem 0.8rem;
     border-radius: 999px;
@@ -433,11 +439,11 @@ code {
     padding: 0.3rem 0.7rem;
     border-radius: 999px;
     background: color-mix(in srgb, var(--brand-500) 12%, transparent);
-    color: var(--brand-700);
+    color: var(--brand-text);
 }
 
 @media (prefers-color-scheme: dark) {
-    .chip { color: var(--brand-500); }
+    .chip { color: var(--brand-text); }
 }
 
 .floating-card {
@@ -457,7 +463,7 @@ code {
     animation: float 7s ease-in-out infinite;
 }
 
-.floating-card .icon { color: var(--brand-600); }
+.floating-card .icon { color: var(--brand-text); }
 .card-1 { top: 6%; left: -2%; }
 .card-2 { top: 34%; right: -4%; animation-delay: 1.4s; }
 .card-3 { bottom: 10%; left: 2%; animation-delay: 2.8s; }
@@ -580,13 +586,15 @@ code {
 }
 
 .demo-screen {
-    background: var(--ink-900);
+    /* The mockup is a picture of the application, so it keeps its own
+       colours in both themes. */
+    background: #111827;
     border-radius: var(--radius-lg);
     overflow: hidden;
     box-shadow: var(--shadow-lg);
 }
 
-.demo-tabs { display: flex; gap: 0.4rem; background: var(--ink-700); padding: 0.8rem; }
+.demo-tabs { display: flex; gap: 0.4rem; background: #374151; padding: 0.8rem; }
 
 .demo-tab {
     background: transparent;
@@ -606,7 +614,7 @@ code {
 .demo-tab.active { background: var(--brand-500); color: #fff; }
 
 .demo-body { padding: 1.6rem; min-height: 220px; color: #e5e7eb; }
-.demo-body h4 { color: #fff; }
+.demo-body h3 { color: #fff; font-size: 1rem; font-weight: 700; }
 .demo-body p { color: #9ca3af; font-size: 0.92rem; }
 
 .concept-card {
@@ -672,7 +680,7 @@ code {
     transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
 }
 
-.arch-card .icon { color: var(--brand-600); }
+.arch-card .icon { color: var(--brand-text); }
 
 .arch-card:hover {
     border-color: var(--brand-500);
@@ -692,7 +700,7 @@ code {
 .cta-section p { opacity: 0.92; }
 .cta-buttons { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.9rem; }
 .cta-section .secondary-button { background: rgba(255, 255, 255, 0.12); color: #fff; border-color: rgba(255, 255, 255, 0.65); }
-.cta-section .secondary-button:hover { background: #fff; color: var(--brand-700); }
+.cta-section .secondary-button:hover { background: #fff; color: var(--brand-text); }
 
 /* Footer ----------------------------------------------------------------- */
 .footer {
@@ -711,7 +719,7 @@ code {
 .footer-brand .nav-brand { color: #fff; }
 .footer-brand p { color: #94a3b8; font-size: 0.9rem; margin-top: 0.4rem; }
 .footer-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
-.footer-section h4 { color: #fff; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.footer-section h3 { color: #fff; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; }
 .footer-section a { display: block; color: #94a3b8; text-decoration: none; font-size: 0.9rem; margin-bottom: 0.45rem; transition: color var(--transition); }
 .footer-section a:hover { color: #fff; }
 .footer-bottom { border-top: 1px solid #1e293b; padding-top: 1.5rem; text-align: center; font-size: 0.88rem; color: #94a3b8; }

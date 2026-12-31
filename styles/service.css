@@ -155,7 +155,7 @@
     font-size: 1.6rem;
     font-weight: 700;
     letter-spacing: 0.22em;
-    color: var(--brand-600);
+    color: var(--brand-text);
     background: color-mix(in srgb, var(--brand-500) 10%, transparent);
     border: 1px dashed color-mix(in srgb, var(--brand-500) 40%, transparent);
     border-radius: var(--radius-md);
@@ -229,7 +229,7 @@
     transition: color var(--transition), border-color var(--transition);
 }
 
-.nav-account-button:hover { color: var(--brand-600); border-bottom-color: var(--brand-500); }
+.nav-account-button:hover { color: var(--brand-text); border-bottom-color: var(--brand-500); }
 
 .nav-account-button .account-state {
     font-size: 0.72rem;

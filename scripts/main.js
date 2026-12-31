@@ -395,15 +395,10 @@
         });
 
         area.addEventListener("click", function (event) {
-            if (event.target.closest("button")) { return; }
+            // The button and the label are the controls of the zone, so
+            // a click on either of them is left to them.
+            if (event.target.closest("button, label")) { return; }
             input.click();
-        });
-
-        area.addEventListener("keydown", function (event) {
-            if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                input.click();
-            }
         });
 
         if (browse) {
@@ -814,6 +809,14 @@
         grid.appendChild(side);
         body.appendChild(grid);
 
+        // The lesson arrives in stages, so the reader watches it build
+        // instead of meeting one wall of content.
+        const cards = body.querySelectorAll(".result-card");
+        Array.prototype.forEach.call(cards, function (card, index) {
+            card.classList.add("reveal");
+            card.style.animationDelay = (index * 90) + "ms";
+        });
+
         $("#results").hidden = false;
     }
 
@@ -845,7 +848,7 @@
         let answered = 0;
         let correct = 0;
 
-        questions.forEach(function (question) {
+        questions.forEach(function (question, index) {
             const block = make("div", "quiz-question");
             block.appendChild(make("h4", null, question.question));
 
