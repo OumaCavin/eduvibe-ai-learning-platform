@@ -48,6 +48,7 @@
         <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
         <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></symbol>
         <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a1 1 0 00-1 1v16a1 1 0 001 1h10a1 1 0 001-1V7l-4-4z"/><path d="M14 3v4h4M9 13h6M9 17h4"/></symbol>
+        <symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"/><path d="M6 18H5a2 2 0 01-2-2v-4a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2h-1"/><path d="M7 14h10v7H7z"/></symbol>
         <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></symbol>
     </svg>
 
@@ -69,6 +70,7 @@
                 <a href="#library">Library</a>
                 <a href="#classroom">Classrooms</a>
                 <a href="#architecture">Architecture</a>
+                <a href="#results" id="navLessonLink" hidden>Your lesson</a>
                 <button class="nav-account-button" type="button" data-open-account id="accountNavButton">
                     <svg class="icon" aria-hidden="true" width="16" height="16"><use href="#i-user"></use></svg>
                     Account
@@ -139,6 +141,11 @@
             <div class="container">
                 <h2>Upload your material</h2>
                 <p class="section-lede">One file or several at once. Everything is analysed in your browser session.</p>
+
+                <div class="notice notice-info" id="demoModeNotice" hidden>
+                    <svg class="icon" aria-hidden="true" width="18" height="18"><use href="#i-info"></use></svg>
+                    <p><strong>Demo mode.</strong> No Gemini key is connected, so a file you choose is analysed with the bundled example lesson instead of your own material. <button type="button" class="link-button" data-open-settings>Connect Gemini</button> to analyse the file you actually picked.</p>
+                </div>
 
                 <div class="upload-area" id="uploadArea" aria-describedby="uploadHelp">
                     <svg class="icon upload-icon" aria-hidden="true" width="46" height="46"><use href="#i-upload"></use></svg>
@@ -338,6 +345,21 @@
         </section>
     </main>
 
+    <!-- Results region. It sits before the footer so a finished lesson is
+         never pushed below the site footer. -->
+    <section class="results-section" id="results" hidden aria-live="polite">
+        <div class="container">
+            <div class="results-head">
+                <div>
+                    <h2 id="resultsTitle" tabindex="-1">Your lesson</h2>
+                    <p class="section-lede" id="resultsSubtitle">Generated from your material</p>
+                </div>
+                <span class="mode-badge" id="modeBadge">Demo data</span>
+            </div>
+            <div id="resultsBody"></div>
+        </div>
+    </section>
+
     <footer class="footer">
         <div class="container">
             <div class="footer-content">
@@ -371,20 +393,6 @@
             </div>
         </div>
     </footer>
-
-    <!-- Results region -->
-    <section class="results-section" id="results" hidden aria-live="polite">
-        <div class="container">
-            <div class="results-head">
-                <div>
-                    <h2>Your lesson</h2>
-                    <p class="section-lede" id="resultsSubtitle">Generated from your material</p>
-                </div>
-                <span class="mode-badge" id="modeBadge">Demo data</span>
-            </div>
-            <div id="resultsBody"></div>
-        </div>
-    </section>
 
     <!-- Settings dialog -->
     <div class="modal" id="settingsModal" hidden>

@@ -150,6 +150,21 @@
         return { key: key, model: model };
     }
 
+    // The lesson is analysed live when a Gemini key is present or when a
+    // service is configured to proxy the request. Without either, the bundled
+    // demo analysis is used, and the upload area says so before the visitor
+    // picks a file.
+    function hasLiveTransport() {
+        if (readSettings().key) { return true; }
+        return Boolean(proxyTransport());
+    }
+
+    function syncDemoNotice() {
+        const notice = $("#demoModeNotice");
+        if (!notice) { return; }
+        notice.hidden = hasLiveTransport();
+    }
+
     function populateModels(selected) {
         const select = $("#modelSelect");
         if (!select) { return; }
@@ -214,6 +229,7 @@
 
                 closeSettings();
                 toast(value ? "Gemini key saved for this tab." : "Key cleared. EduVibe will use demo content.", "success");
+                syncDemoNotice();
                 restartService();
             });
         }
@@ -224,6 +240,7 @@
                 sessionStorage.removeItem(STORAGE_KEY);
                 keyInput.value = "";
                 toast("API key removed from this tab.", "info");
+                syncDemoNotice();
             });
         }
 
@@ -773,13 +790,21 @@
             side.appendChild(card);
         }
 
-        const actionCard = make("div", "result-card");
+        const actionCard = make("div", "result-card result-actions");
         const download = make("button", "secondary-button");
         download.type = "button";
         download.appendChild(makeIcon("i-download", 18));
         download.appendChild(document.createTextNode(" Download study notes"));
         download.addEventListener("click", function () { downloadMaterials(analysis); });
         actionCard.appendChild(download);
+
+        const print = make("button", "secondary-button");
+        print.type = "button";
+        print.style.marginLeft = "0.6rem";
+        print.appendChild(makeIcon("i-print", 18));
+        print.appendChild(document.createTextNode(" Print lesson"));
+        print.addEventListener("click", function () { window.print(); });
+        actionCard.appendChild(print);
 
         const saveToLibrary = make("button", "secondary-button");
         saveToLibrary.type = "button";
@@ -800,6 +825,8 @@
             state.files = [];
             renderFiles();
             $("#results").hidden = true;
+            const navLesson = $("#navLessonLink");
+            if (navLesson) { navLesson.hidden = true; }
             $("#upload").scrollIntoView({ behavior: "smooth", block: "start" });
         });
         actionCard.appendChild(again);
@@ -818,6 +845,15 @@
         });
 
         $("#results").hidden = false;
+
+        // Move the reading position onto the new lesson, so a keyboard user
+        // and a screen reader both land on it instead of on the top of the page.
+        const title = $("#resultsTitle");
+        if (title) { title.focus({ preventScroll: true }); }
+
+        // The lesson now exists, so the navigation offers a way back to it.
+        const navLesson = $("#navLessonLink");
+        if (navLesson) { navLesson.hidden = false; }
     }
 
     function buildQuiz(questions) {
@@ -1156,6 +1192,7 @@
 
     async function startService() {
         await bootstrapService();
+        syncDemoNotice();
         const context = serviceContext();
         if (window.EduVibeAccount) { window.EduVibeAccount.init(context); }
         if (window.EduVibeLibrary) { window.EduVibeLibrary.init(context); }
@@ -1181,6 +1218,7 @@
         setupDemoTabs();
         renderFiles();
         registerServiceWorker();
+        syncDemoNotice();
         startService();
     });
 

@@ -194,7 +194,7 @@ code {
 .nav-links {
     display: flex;
     align-items: center;
-    gap: 1.6rem;
+    gap: 1rem;
 }
 
 .nav-links a {
@@ -204,6 +204,7 @@ code {
     font-size: 0.95rem;
     padding: 0.35rem 0;
     border-bottom: 2px solid transparent;
+    white-space: nowrap;
     transition: color var(--transition), border-color var(--transition);
 }
 
@@ -226,6 +227,7 @@ code {
     cursor: pointer;
     padding: 0.35rem 0;
     border-bottom: 2px solid transparent;
+    white-space: nowrap;
     transition: color var(--transition), border-color var(--transition);
 }
 
@@ -732,7 +734,7 @@ code {
     .footer-content { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1180px) {
     .nav-toggle { display: inline-flex; }
 
     .nav-links {
@@ -782,6 +784,11 @@ code {
 }
 
 @media print {
-    .header, .hero-visual, .upload-section, .features, .workflow-section, .demo-preview, .architecture-section, .cta-section, .footer { display: none; }
+    /* Only the generated lesson reaches the paper. */
+    body > *:not(.results-section) { display: none !important; }
     .results-section { padding: 0; }
+    .results-head { border-bottom: 1px solid #d4d4d8; padding-bottom: 0.75rem; }
+    .results-section .result-grid { display: block; }
+    .results-section .result-card { break-inside: avoid; page-break-inside: avoid; box-shadow: none; margin-bottom: 1rem; }
+    .demo-actions, .mode-badge, .result-actions { display: none !important; }
 }

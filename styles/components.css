@@ -501,6 +501,20 @@
 .notice p { margin: 0; }
 .notice .icon { flex: none; margin-top: 0.15rem; }
 .notice-warning { background: var(--warning-bg); color: var(--warning); border-color: color-mix(in srgb, var(--warning) 35%, transparent); }
+
+/* An inline action inside a notice, such as the offer to connect a key. */
+.link-button {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    font-weight: 600;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+}
+.link-button:hover { text-decoration-thickness: 2px; }
 .notice-info { background: var(--info-bg); color: var(--info); border-color: color-mix(in srgb, var(--info) 35%, transparent); }
 
 .modal-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
