@@ -1,11 +1,18 @@
 # EduVibe screenshots
 
-Every image below was captured from a live deployment with a headless browser, not
-mocked up. The set is published with the repository so the README, the issue tracker
-and the submission page can all point at the same evidence.
+Every image below was captured from the live deployment with a headless
+browser, not mocked up. The set is published with the repository so the
+README, the issue tracker and the submission page can all point at the same
+evidence.
 
 - Primary deployment: <https://oumacavin.github.io/eduvibe-ai-learning-platform/>
 - Cloudflare Workers mirror: <https://eduvibe-ai-learning-platform.cavin-otieno012.workers.dev/>
+
+The captures were taken against the published site after the typeface was
+moved into the repository. The font is served from the application itself,
+the offline copy holds the same shell, and the run recorded no console error
+outside the request of the configuration file that cannot be answered while
+the network is down.
 
 ## Landing page
 
@@ -15,8 +22,10 @@ and the submission page can all point at the same evidence.
 
 ## Upload workflow
 
-The drop zone accepts drag and drop, Enter and Space. Files are listed with their size
-and type, and can be removed before the analysis starts.
+The drop zone accepts drag and drop. The control of the zone is the file
+input, so the zone is labelled and the keyboard reaches the control that
+opens the picker. Files are listed with their size and type, and can be
+removed before the analysis starts.
 
 ![Upload section](screenshots/03-upload-section.png)
 
@@ -35,7 +44,8 @@ and type, and can be removed before the analysis starts.
 ## Quiz with explanations
 
 A wrong answer is marked, the correct option is highlighted and the explanation is
-shown, so a mistake teaches instead of only scoring.
+shown, so a mistake teaches instead of only scoring. The answer is recorded in
+the progress of the learner and survives the reload.
 
 ![A wrong answer marked in red with the explanation below](screenshots/09-results-quiz-wrong.png)
 
@@ -62,6 +72,10 @@ client-side key warning is stated in the product rather than hidden in the docs.
 
 ## Dark mode and small screens
 
+The dark theme is a theme of its own, not an inverted light theme. The
+contrast of the brand colour, of the chips and of the tabs was measured
+against the dark surface and raised where it failed.
+
 ![The landing page in the operating system dark theme](screenshots/17-dark-mode-landing.png)
 
 ![The landing page on a phone](screenshots/18-mobile-landing.png)
@@ -74,8 +88,24 @@ client-side key warning is stated in the product rather than hidden in the docs.
 
 ## Deployments
 
+Both addresses serve the same build and the same typeface.
+
 ![The same application served from the Cloudflare Workers deployment](screenshots/22-workers-deployment.png)
 
 ![The custom error page served for an unknown path](screenshots/23-custom-404-page.png)
 
-![The application served through a temporary tunnel during the demonstration](screenshots/24-ngrok-tunnel.png)
+## Library and classrooms
+
+The lesson library keeps the lessons of the learner, and the classroom view
+shows the roster a teacher shares with a code.
+
+![The lesson library of the signed in learner](screenshots/24-library.png)
+
+![The classroom view and the shared code](screenshots/25-classrooms.png)
+
+## Offline
+
+The service worker holds the shell and the typeface, so the application opens
+and reads the same way when the network is gone.
+
+![The shell served from the cache while the network is down](screenshots/26-offline-shell.png)

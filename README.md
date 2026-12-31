@@ -37,7 +37,7 @@ analysis proxy. Everything works without it.
 | Presentation emphasis | The model judges how visual, auditory and hands-on the material should be, and the scores are rendered as animated bars |
 | Interactive lesson | Summary, key topics, learning path, quiz with explanations, real world applications and prerequisites |
 | Export | The full analysis downloads as a markdown study sheet |
-| Offline capable | A service worker caches the shell, and a web app manifest makes the site installable |
+| Offline capable | A service worker caches the shell and the typeface, and a web app manifest makes the site installable |
 | Demo mode | The bundled sample lesson works with no API key and no network |
 | Accounts | Email and passphrase, stretched with PBKDF2, an opaque bearer token and no cookies |
 | Lesson library | Saved lessons live on the account, are searchable and can be reopened or exported |
@@ -45,6 +45,7 @@ analysis proxy. Everything works without it.
 | Classroom view | A teacher creates a classroom, shares a six character code and watches the roster |
 | Key isolated proxy | The same request body can be sent through the service, which owns the Gemini key |
 | Accessible | Built against WCAG 2.2 AA: keyboard operation, visible focus, live regions, labelled controls, reduced motion |
+| Self-hosted font | The typeface is served from the repository and preloaded, so the first paint does not wait on a third party |
 | Deployable | Published to GitHub Pages by a GitHub Actions workflow |
 
 ### What the emphasis is, and what it is not
@@ -79,9 +80,10 @@ and the multi representation study in
 
 ![The mobile navigation panel](docs/screenshots/19-mobile-navigation.png)
 
-The full set of twenty-four captures, including the dark theme, the small screen
-layouts and both mirror deployments, is published in
-[docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
+The full set of twenty-six captures, including the dark theme, the small screen
+layouts, the library, the classrooms, the offline shell and both deployments,
+is published in [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md). Every capture was
+taken against the live site with a headless browser.
 
 ## Quick start
 
@@ -89,10 +91,10 @@ layouts and both mirror deployments, is published in
 git clone https://github.com/OumaCavin/eduvibe-ai-learning-platform.git
 cd eduvibe-ai-learning-platform
 
-# serve locally
-npx serve . -l 8080
+# build the artifact and serve it
+npm start
 
-# or with live reload
+# or serve the sources with live reload
 npm run dev
 ```
 
