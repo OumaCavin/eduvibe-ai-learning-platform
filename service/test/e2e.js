@@ -18,41 +18,13 @@ import { createServer } from "node:http";
 import { readFile, mkdtemp, rm } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, extname, resolve, dirname } from "node:path";
+import { join, extname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createRequire } from "node:module";
 import { createNodeServer } from "../src/node-server.js";
+import { launchBrowser } from "./browser.js";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
-
-// Playwright is not a project dependency, so it is looked up in the project
-// first and in the global install afterwards.
-function loadPlaywright() {
-    const require = createRequire(import.meta.url);
-    const candidates = [
-        "playwright",
-        process.env.NODE_PATH ? join(process.env.NODE_PATH, "playwright") : null,
-        join(dirname(process.execPath), "..", "lib", "node_modules", "playwright")
-    ];
-
-    for (const candidate of candidates) {
-        if (!candidate) { continue; }
-        try {
-            return require(candidate);
-        } catch (error) {
-            // Try the next location.
-        }
-    }
-    return null;
-}
-
-const playwright = loadPlaywright();
-if (!playwright) {
-    console.error("Playwright is not installed. Run: npm install -g playwright && npx playwright install chromium");
-    process.exit(2);
-}
-const { chromium } = playwright;
 
 const MIME = {
     ".html": "text/html; charset=utf-8",
@@ -116,7 +88,7 @@ async function main() {
     const staticServer = await startStaticServer();
     const siteUrl = "http://127.0.0.1:" + portOf(staticServer) + "/index.html";
 
-    const browser = await chromium.launch();
+    const browser = await launchBrowser();
     const consoleErrors = [];
 
     try {
@@ -174,6 +146,9 @@ async function main() {
         });
         await page.click("#analyzeButton");
         await page.waitForSelector("#results:not([hidden])", { timeout: 20000 });
+        // The lesson scrolls itself into view and moves the reading position
+        // onto its heading, so let that settle before clicking anything.
+        await page.waitForTimeout(800);
         check("a lesson is produced", await page.locator("#resultsBody .result-card").count() > 0);
 
         await page.click("#librarySaveCurrent");
