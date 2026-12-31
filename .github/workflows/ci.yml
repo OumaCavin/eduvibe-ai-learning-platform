@@ -32,10 +32,31 @@ jobs:
 
       - name: Render the Mermaid diagrams
         run: |
+          set -euo pipefail
+          npm install -g @mermaid-js/mermaid-cli@11
+          BROWSER="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
+          if [ -z "$BROWSER" ]; then
+            echo "No browser is available to render the diagrams."
+            exit 1
+          fi
+          echo "Rendering the diagrams with $BROWSER"
+          printf '{ "executablePath": "%s", "args": ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"] }\n' \
+            "$BROWSER" > .puppeteer.json
           mkdir -p .mermaid-render
+          rm -f .mermaid-render/failures.txt
           ls docs/*.mmd | xargs -P 4 -I{} sh -c '
-            npx -y @mermaid-js/mermaid-cli@11 \
-              -i "$1" \
-              -o ".mermaid-render/$(basename "$1" .mmd).svg" \
-              -p .github/puppeteer.json' _ {}
-          echo "Rendered $(ls .mermaid-render | wc -l) diagrams."
+            name=$(basename "{}" .mmd)
+            mmdc -i "{}" -o ".mermaid-render/$name.svg" -p .puppeteer.json \
+              > ".mermaid-render/$name.log" 2>&1 || echo "{}" >> .mermaid-render/failures.txt
+          ' _
+          echo "Rendered $(ls .mermaid-render/*.svg 2>/dev/null | wc -l) of $(ls docs/*.mmd | wc -l) diagrams."
+          if [ -s .mermaid-render/failures.txt ]; then
+            echo "These diagrams could not be rendered:"
+            cat .mermaid-render/failures.txt
+            while read -r diagram; do
+              name=$(basename "$diagram" .mmd)
+              echo "--- $name"
+              grep -iE 'error' ".mermaid-render/$name.log" | head -5 || true
+            done < .mermaid-render/failures.txt
+            exit 1
+          fi

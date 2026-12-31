@@ -2,6 +2,11 @@ name = "eduvibe-service"
 main = "src/worker.js"
 compatibility_date = "2026-01-01"
 
+# The storage module is shared with the Node adapter, so the file adapter it
+# carries uses node:fs and node:path. The flag lets the worker bundle that
+# module even though the worker itself only ever uses the key value store.
+compatibility_flags = ["nodejs_compat"]
+
 # EduVibe service - Cloudflare Worker configuration
 # Author: Cavin Otieno (OumaCavin)
 
