@@ -166,6 +166,9 @@ async function main() {
         await page.waitForSelector("#classroomCode:not(:empty)", { timeout: 10000 });
         const code = (await page.textContent("#classroomCode")).trim();
         check("a classroom code is six characters", code.length === 6, code);
+        // The roster is fetched over the network, so it arrives a moment after
+        // the code. Wait for it rather than racing the request.
+        await page.waitForSelector("#classroomRoster .roster-table", { timeout: 10000 }).catch(function () { });
         check("the roster table is rendered", await page.locator("#classroomRoster .roster-table").count() === 1);
 
         const learnerContext = await browser.newContext();

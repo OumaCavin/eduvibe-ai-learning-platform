@@ -62,11 +62,26 @@
         container.appendChild(table);
     }
 
+    // The roster arrives over the network, so the area says that it is
+    // loading rather than claiming that nobody has joined.
+    function showRosterLoading() {
+        const container = document.getElementById("classroomRoster");
+        if (!container) { return; }
+        container.innerHTML = "";
+        container.appendChild(make("p", "help", "Loading the roster..."));
+    }
+
     async function refreshRoster(context, code) {
+        showRosterLoading();
         try {
             const result = await context.service.getRoster(code);
             renderRoster(context, code, result.students);
         } catch (error) {
+            const container = document.getElementById("classroomRoster");
+            if (container) {
+                container.innerHTML = "";
+                container.appendChild(make("p", "help", "The roster could not be loaded."));
+            }
             context.toast(error.message, "error");
         }
     }
