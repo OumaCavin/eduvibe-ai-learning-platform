@@ -902,3 +902,6 @@
 # EduVibe service local state
 service/data/
 
+# Mermaid render output from the diagram check
+.mermaid-render/
+

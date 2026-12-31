@@ -14,8 +14,14 @@ ALLOWED_ORIGINS = "https://oumacavin.github.io"
 #   npx wrangler secret put GEMINI_API_KEY
 
 # The key value store that holds accounts, library entries, progress and
-# classrooms. Replace the identifier with the namespace created for this
-# project.
-[[kv_namespaces]]
-binding = "EDUVIBE_KV"
-id = "replace-with-your-kv-namespace-id"
+# classrooms. Create it once and uncomment the block with the identifier the
+# command prints:
+#
+#   npx wrangler kv namespace create EDUVIBE_KV
+#
+# Without the binding the service still runs and keeps its records in memory,
+# which is enough for a preview deployment but not for production.
+#
+# [[kv_namespaces]]
+# binding = "EDUVIBE_KV"
+# id = "replace-with-your-kv-namespace-id"

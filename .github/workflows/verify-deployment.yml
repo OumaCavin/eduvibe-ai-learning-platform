@@ -1,0 +1,87 @@
+# Verify the published deployment and refresh the screenshot gallery.
+#
+# The workflow runs after the Pages workflow publishes the site. It opens the
+# published address in a real browser, checks that the deployment loads and
+# behaves, and captures the gallery from the live address rather than from a
+# local copy.
+#
+# The gallery is committed back to the repository only when the repository
+# variable UPDATE_SCREENSHOTS is set to true. That keeps the automatic commit
+# opt in, so a run cannot loop by publishing a changed capture over and over.
+
+name: Verify the published deployment
+
+on:
+  workflow_run:
+    workflows: ["Deploy static content to GitHub Pages"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      url:
+        description: The published address to verify
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pages: read
+
+concurrency:
+  group: "eduvibe-verify"
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Check the live site and capture the gallery
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.workflow_run.head_branch || github.event.repository.default_branch }}
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Install the browser
+        run: |
+          npm install -g playwright
+          npx playwright install --with-deps chromium
+
+      - name: Work out the published address
+        id: target
+        env:
+          INPUT_URL: ${{ inputs.url }}
+          OWNER: ${{ github.repository_owner }}
+          REPOSITORY: ${{ github.event.repository.name }}
+        run: |
+          if [ -n "$INPUT_URL" ]; then
+            echo "url=$INPUT_URL" >> "$GITHUB_OUTPUT"
+          else
+            echo "url=https://$OWNER.github.io/$REPOSITORY/" >> "$GITHUB_OUTPUT"
+          fi
+          echo "Checking $INPUT_URL"
+
+      - name: Verify the deployment and capture the gallery
+        run: node service/test/deployment-check.js "${{ steps.target.outputs.url }}" docs/screenshots
+
+      - name: Commit the refreshed gallery
+        env:
+          UPDATE_SCREENSHOTS: ${{ vars.UPDATE_SCREENSHOTS }}
+        run: |
+          if [ "$UPDATE_SCREENSHOTS" != "true" ]; then
+            echo "The gallery is not committed automatically. Set the repository variable UPDATE_SCREENSHOTS to true to allow it."
+            exit 0
+          fi
+          if git diff --quiet -- docs/screenshots; then
+            echo "The gallery is unchanged."
+            exit 0
+          fi
+          git config user.name "OumaCavin"
+          git config user.email "cavin.otieno012@gmail.com"
+          git add docs/screenshots
+          git commit -m "docs(screenshots): refresh the gallery from the published deployment"
+          git push

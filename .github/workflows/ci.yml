@@ -29,3 +29,13 @@ jobs:
 
       - name: Run the service checks
         run: node --test service/test/service.test.js
+
+      - name: Render the Mermaid diagrams
+        run: |
+          mkdir -p .mermaid-render
+          ls docs/*.mmd | xargs -P 4 -I{} sh -c '
+            npx -y @mermaid-js/mermaid-cli@11 \
+              -i "$1" \
+              -o ".mermaid-render/$(basename "$1" .mmd).svg" \
+              -p .github/puppeteer.json' _ {}
+          echo "Rendered $(ls .mermaid-render | wc -l) diagrams."
