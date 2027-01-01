@@ -4,13 +4,15 @@
 # the Cloudflare edge. It is a mirror rather than the canonical deployment:
 # the site is static, so GitHub Pages remains the source of truth.
 #
+# The worker has no script of its own. The assets are served straight from the
+# edge, and the custom error page answers the paths that do not exist.
+#
 # Publish it with:
 #
 #   npm run build
 #   npx wrangler deploy --config mirror/wrangler.toml
 
 name = "eduvibe-ai-learning-platform"
-main = "worker.js"
 compatibility_date = "2026-12-10"
 
 # The assets are the build that the Pages workflow assembles. The custom
