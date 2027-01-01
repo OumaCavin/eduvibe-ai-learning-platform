@@ -39,7 +39,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: "eduvibe-service"
+  group: "eduvibe-cloudflare"
   cancel-in-progress: false
 
 jobs:
@@ -83,6 +83,7 @@ jobs:
         id: session
         uses: ./.github/actions/cloudflare-session
         with:
+          api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           refresh-token: ${{ secrets.CLOUDFLARE_REFRESH_TOKEN }}
           account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 

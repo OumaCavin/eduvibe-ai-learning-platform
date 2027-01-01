@@ -1,14 +1,17 @@
 name: Cloudflare session
 description: >
-  Restores a Cloudflare session from the refresh token secret. Wrangler
-  exchanges the refresh token for a short lived access token on its own, so
-  the pipeline keeps working after the access token expires and nothing long
-  lived is held by the repository.
+  Restores a Cloudflare session for the deployment. An API token is used
+  when the repository holds one. Otherwise the session is restored from a
+  refresh token, and wrangler exchanges it for a short lived access token on
+  its own.
 
 inputs:
+  api-token:
+    description: The CLOUDFLARE_API_TOKEN secret
+    required: false
   refresh-token:
     description: The CLOUDFLARE_REFRESH_TOKEN secret
-    required: true
+    required: false
   account-id:
     description: The CLOUDFLARE_ACCOUNT_ID secret
     required: true
@@ -17,6 +20,9 @@ outputs:
   ready:
     description: Whether a session was restored
     value: ${{ steps.restore.outputs.ready }}
+  method:
+    description: Whether the session came from an API token or a refresh token
+    value: ${{ steps.restore.outputs.method }}
 
 runs:
   using: composite
@@ -25,29 +31,53 @@ runs:
       id: restore
       shell: bash
       env:
+        API_TOKEN: ${{ inputs.api-token }}
         REFRESH_TOKEN: ${{ inputs.refresh-token }}
         ACCOUNT_ID: ${{ inputs.account-id }}
       run: |
         set -euo pipefail
-        if [ -z "$REFRESH_TOKEN" ] || [ -z "$ACCOUNT_ID" ]; then
+        if [ -z "$ACCOUNT_ID" ]; then
           echo "ready=false" >> "$GITHUB_OUTPUT"
+          echo "method=none" >> "$GITHUB_OUTPUT"
           echo "### The Cloudflare session was not restored" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "CLOUDFLARE_REFRESH_TOKEN and CLOUDFLARE_ACCOUNT_ID are not set on this repository, so nothing was published." >> "$GITHUB_STEP_SUMMARY"
+          echo "CLOUDFLARE_ACCOUNT_ID is not set on this repository, so nothing was published." >> "$GITHUB_STEP_SUMMARY"
           exit 0
         fi
-        # Wrangler reads its session from the XDG config directory. The
-        # directory is pinned to the home of the runner so the session is
-        # written where the publish step reads it, whatever the runner image
-        # sets by default.
-        export XDG_CONFIG_HOME="${HOME}/.config"
-        mkdir -p "$XDG_CONFIG_HOME/.wrangler/config"
-        {
-          echo 'oauth_token = "restore-from-refresh-token"'
-          echo "refresh_token = \"$REFRESH_TOKEN\""
-          echo 'expiration_time = "2020-01-01T00:00:00.000Z"'
-          echo 'scopes = [ "user:read", "offline_access", "account:read", "workers:write", "workers_kv:write", "workers_scripts:write" ]'
-        } > "$XDG_CONFIG_HOME/.wrangler/config/default.toml"
-        echo "XDG_CONFIG_HOME=$XDG_CONFIG_HOME" >> "$GITHUB_ENV"
         echo "CLOUDFLARE_ACCOUNT_ID=$ACCOUNT_ID" >> "$GITHUB_ENV"
-        echo "ready=true" >> "$GITHUB_OUTPUT"
+
+        # An API token does not expire and is not rotated, so it is the
+        # credential the pipeline prefers.
+        if [ -n "$API_TOKEN" ]; then
+          echo "CLOUDFLARE_API_TOKEN=$API_TOKEN" >> "$GITHUB_ENV"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+          echo "method=api-token" >> "$GITHUB_OUTPUT"
+          echo "The deployment uses the Cloudflare API token." >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+        fi
+
+        if [ -n "$REFRESH_TOKEN" ]; then
+          # Wrangler reads its session from the XDG config directory. The
+          # directory is pinned to the home of the runner so the session is
+          # written where the publish step reads it, whatever the runner image
+          # sets by default.
+          export XDG_CONFIG_HOME="${HOME}/.config"
+          mkdir -p "$XDG_CONFIG_HOME/.wrangler/config"
+          {
+            echo 'oauth_token = "restore-from-refresh-token"'
+            echo "refresh_token = \"$REFRESH_TOKEN\""
+            echo 'expiration_time = "2020-01-01T00:00:00.000Z"'
+            echo 'scopes = [ "user:read", "offline_access", "account:read", "workers:write", "workers_kv:write", "workers_scripts:write" ]'
+          } > "$XDG_CONFIG_HOME/.wrangler/config/default.toml"
+          echo "XDG_CONFIG_HOME=$XDG_CONFIG_HOME" >> "$GITHUB_ENV"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+          echo "method=refresh-token" >> "$GITHUB_OUTPUT"
+          echo "The deployment uses the Cloudflare refresh token." >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+        fi
+
+        echo "ready=false" >> "$GITHUB_OUTPUT"
+        echo "method=none" >> "$GITHUB_OUTPUT"
+        echo "### The Cloudflare session was not restored" >> "$GITHUB_STEP_SUMMARY"
+        echo "" >> "$GITHUB_STEP_SUMMARY"
+        echo "CLOUDFLARE_API_TOKEN and CLOUDFLARE_REFRESH_TOKEN are not set on this repository, so nothing was published." >> "$GITHUB_STEP_SUMMARY"
