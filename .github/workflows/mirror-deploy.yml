@@ -1,0 +1,79 @@
+# Publish the static mirror to Cloudflare Workers.
+#
+# The site itself is published to GitHub Pages, which is the canonical
+# deployment. This workflow publishes the same build to the Cloudflare edge so
+# the project answers from both networks.
+#
+# It uses the same Cloudflare session as the service workflow, so the
+# credentials are described in one place.
+
+name: Deploy the static mirror to Cloudflare Workers
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "index.html"
+      - "demo.html"
+      - "404.html"
+      - "config.json"
+      - "manifest.webmanifest"
+      - "sw.js"
+      - "styles/**"
+      - "scripts/**"
+      - "assets/**"
+      - "mirror/**"
+      - ".github/workflows/mirror-deploy.yml"
+      - ".github/actions/cloudflare-session/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "eduvibe-mirror"
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish the mirror
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Restore the Cloudflare session
+        id: session
+        uses: ./.github/actions/cloudflare-session
+        with:
+          refresh-token: ${{ secrets.CLOUDFLARE_REFRESH_TOKEN }}
+          account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Build the static site
+        run: node scripts/build.js
+
+      - name: Publish the mirror
+        if: steps.session.outputs.ready == 'true'
+        run: npx --yes wrangler@4 deploy --config mirror/wrangler.toml
+
+      - name: Check the published mirror
+        if: steps.session.outputs.ready == 'true'
+        run: |
+          echo "Waiting for the mirror to answer."
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            status=$(curl -s -o /dev/null -w '%{http_code}' "https://eduvibe-ai-learning-platform.cavin-otieno012.workers.dev/" || echo 000)
+            if [ "$status" = "200" ]; then
+              echo "The mirror answered on attempt $attempt."
+              exit 0
+            fi
+            sleep 6
+          done
+          echo "The mirror did not answer in time."
+          exit 1

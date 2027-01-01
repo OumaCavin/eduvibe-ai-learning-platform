@@ -1,0 +1,20 @@
+# EduVibe - the static mirror deployment
+#
+# This worker serves the same static build that GitHub Pages publishes, from
+# the Cloudflare edge. It is a mirror rather than the canonical deployment:
+# the site is static, so GitHub Pages remains the source of truth.
+#
+# Publish it with:
+#
+#   npm run build
+#   npx wrangler deploy --config mirror/wrangler.toml
+
+name = "eduvibe-ai-learning-platform"
+main = "worker.js"
+compatibility_date = "2026-12-10"
+
+# The assets are the build that the Pages workflow assembles. The custom
+# error page is served for any path that does not exist.
+[assets]
+directory = "../dist"
+not_found_handling = "404-page"
