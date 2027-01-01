@@ -305,6 +305,9 @@ export function createApp(options) {
             try {
                 result = await matched.route.handler(context);
             } catch (error) {
+                // The visitor gets a generic message, but the operator gets the
+                // real cause in the worker log, so a fault can be found.
+                console.error("EduVibe service error on " + matched.route.method + " " + matched.route.path, error && error.stack ? error.stack : error);
                 result = failure(500, "The service could not complete that request.", "server_error");
             }
 
