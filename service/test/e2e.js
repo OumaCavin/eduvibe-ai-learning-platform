@@ -63,6 +63,19 @@ function startStaticServer() {
             response.writeHead(404).end("not found");
             return;
         }
+        // The check owns the service configuration. The repository
+        // configuration points at a published service, and the loopback origin
+        // is not on its allow list, so the first phase would fail before it
+        // starts.
+        if (requested === "/config.json") {
+            response.writeHead(200, { "Content-Type": MIME[".json"] });
+            response.end(JSON.stringify({
+                serviceUrl: "",
+                serviceNote: "The check runs without a service.",
+                author: "Cavin Otieno (OumaCavin)"
+            }));
+            return;
+        }
         const body = await readFile(file);
         response.writeHead(200, { "Content-Type": MIME[extname(file)] || "application/octet-stream" });
         response.end(body);
