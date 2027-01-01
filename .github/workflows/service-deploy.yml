@@ -4,12 +4,16 @@
 # service tier: the accounts, the lesson library, the progress sync, the
 # classrooms and the Gemini proxy.
 #
-# The repository needs three secrets before this workflow can deploy:
-#   CLOUDFLARE_API_TOKEN   a token with the Workers and KV edit permissions
-#   CLOUDFLARE_ACCOUNT_ID  the account that owns the worker
-# and one variable:
-#   SERVICE_URL            the published service address, used for the
-#                          environment link and the job summary
+# The repository needs two secrets and one variable before this workflow can
+# publish:
+#   CLOUDFLARE_REFRESH_TOKEN  the refresh token of a Cloudflare session
+#   CLOUDFLARE_ACCOUNT_ID     the account that owns the worker
+#   SERVICE_URL               the published service address
+#
+# The secret is the refresh token rather than an access token because the
+# access token is short lived. Wrangler exchanges the refresh token for a
+# fresh access token on its own, so the pipeline keeps working and nothing
+# long lived is held by the repository.
 #
 # When the secrets are absent the workflow reports that and stops, so the
 # checks stay green on a fork or on a repository that has not been set up yet.
@@ -22,11 +26,13 @@ on:
     paths:
       - "service/**"
       - ".github/workflows/service-deploy.yml"
+      - ".github/actions/cloudflare-session/**"
   pull_request:
     branches: ["main"]
     paths:
       - "service/**"
       - ".github/workflows/service-deploy.yml"
+      - ".github/actions/cloudflare-session/**"
   workflow_dispatch:
 
 permissions:
@@ -54,7 +60,7 @@ jobs:
 
       - name: Check the worker configuration
         working-directory: service
-        run: npx wrangler deploy --dry-run --outdir .wrangler-dry-run
+        run: npx --yes wrangler@4 deploy --dry-run --outdir .wrangler-dry-run
 
   deploy:
     name: Publish the worker
@@ -73,33 +79,20 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Check the deployment credentials
-        id: credentials
-        env:
-          API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          if [ -z "$API_TOKEN" ] || [ -z "$ACCOUNT_ID" ]; then
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "### The service was not published" >> "$GITHUB_STEP_SUMMARY"
-            echo "" >> "$GITHUB_STEP_SUMMARY"
-            echo "CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not set on this repository." >> "$GITHUB_STEP_SUMMARY"
-            echo "The static site is unaffected: it is published by the Pages workflow." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - name: Restore the Cloudflare session
+        id: session
+        uses: ./.github/actions/cloudflare-session
+        with:
+          refresh-token: ${{ secrets.CLOUDFLARE_REFRESH_TOKEN }}
+          account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
       - name: Publish the worker
-        if: steps.credentials.outputs.ready == 'true'
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: service
-          command: deploy
+        if: steps.session.outputs.ready == 'true'
+        working-directory: service
+        run: npx --yes wrangler@4 deploy
 
       - name: Check the published service
-        if: steps.credentials.outputs.ready == 'true' && vars.SERVICE_URL != ''
+        if: steps.session.outputs.ready == 'true' && vars.SERVICE_URL != ''
         run: |
           echo "Waiting for the service to answer."
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
