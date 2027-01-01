@@ -13,20 +13,17 @@ compatibility_flags = ["nodejs_compat"]
 # The origin that is allowed to call the service. Use "*" only for local
 # development.
 [vars]
-ALLOWED_ORIGINS = "https://oumacavin.github.io"
+ALLOWED_ORIGINS = "https://oumacavin.github.io,https://eduvibe-ai-learning-platform.cavin-otieno012.workers.dev"
 
 # Set the service side Gemini key with a secret, never with a variable:
 #   npx wrangler secret put GEMINI_API_KEY
 
 # The key value store that holds accounts, library entries, progress and
-# classrooms. Create it once and uncomment the block with the identifier the
-# command prints:
+# classrooms. It was created with:
 #
 #   npx wrangler kv namespace create EDUVIBE_KV
 #
-# Without the binding the service still runs and keeps its records in memory,
-# which is enough for a preview deployment but not for production.
-#
-# [[kv_namespaces]]
-# binding = "EDUVIBE_KV"
-# id = "replace-with-your-kv-namespace-id"
+# Recreate the binding after a new namespace is created for another account.
+[[kv_namespaces]]
+binding = "EDUVIBE_KV"
+id = "99742513a14644f498571b7bbcccfe39"
