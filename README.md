@@ -31,8 +31,8 @@
 | --- | --- | --- | --- |
 | GitHub Pages, canonical | <https://oumacavin.github.io/eduvibe-ai-learning-platform/> | [pages.yml](.github/workflows/pages.yml) | Current. Every push to `main` is published here. |
 | GitHub Pages, interactive demo | <https://oumacavin.github.io/eduvibe-ai-learning-platform/demo.html> | [pages.yml](.github/workflows/pages.yml) | Current. The sample lesson needs no key and no network. |
-| Cloudflare Workers, service tier | published by [service-deploy.yml](.github/workflows/service-deploy.yml) | [service-deploy.yml](.github/workflows/service-deploy.yml) | Pipeline ready. The worker is published once `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set on the repository. |
-| Cloudflare Workers, static mirror | <https://eduvibe-ai-learning-platform.cavin-otieno012.workers.dev/> | Cloudflare dashboard | An earlier build of the static site. GitHub Pages carries the current build. |
+| Cloudflare Workers, service tier | <https://eduvibe-service.cavin-otieno012.workers.dev/> | [service-deploy.yml](.github/workflows/service-deploy.yml) | Current. Accounts, lesson library, progress sync and classrooms. |
+| Cloudflare Workers, static mirror | <https://eduvibe-ai-learning-platform.cavin-otieno012.workers.dev/> | [mirror-deploy.yml](.github/workflows/mirror-deploy.yml) | Current. The same build as Pages, served from the Cloudflare edge. |
 
 **Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 **Production readiness:** [docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md)
@@ -283,20 +283,26 @@ Three workflows cover the delivery, and each one owns a single job.
 | [ci.yml](.github/workflows/ci.yml) | Every push and pull request | Enforces the repository rules, runs the service checks and renders every Mermaid diagram |
 | [pages.yml](.github/workflows/pages.yml) | Every push to `main` | Validates the rules, assembles `dist/` and publishes the artifact to GitHub Pages |
 | [service-deploy.yml](.github/workflows/service-deploy.yml) | Every push to `main` that touches `service/` | Publishes the service tier to Cloudflare Workers and checks that it answers |
+| [mirror-deploy.yml](.github/workflows/mirror-deploy.yml) | Every push to `main` that touches the static build | Publishes the static build to the Cloudflare edge and checks that it answers |
 | [verify-deployment.yml](.github/workflows/verify-deployment.yml) | After the Pages workflow succeeds | Opens the published address in a real browser, checks it, and captures the screenshot gallery |
 
-The service workflow needs two repository secrets and one repository variable:
+The service and mirror workflows need two repository secrets and one
+repository variable:
 
 | Name | Kind | Purpose |
 | --- | --- | --- |
-| `CLOUDFLARE_API_TOKEN` | secret | A token with the Workers and KV edit permissions |
+| `CLOUDFLARE_API_TOKEN` | secret | A token with the Workers and KV edit permissions. It does not expire and is not rotated, so it is the credential the pipeline prefers. |
+| `CLOUDFLARE_REFRESH_TOKEN` | secret | The refresh token of a local Cloudflare session, used when no API token is set. Cloudflare rotates it on every use, so it serves one deployment and then needs a new session. |
 | `CLOUDFLARE_ACCOUNT_ID` | secret | The account that owns the worker |
 | `SERVICE_URL` | variable | The published service address, used for the environment link |
 | `UPDATE_SCREENSHOTS` | variable | Set to `true` to let the verification workflow commit a refreshed gallery |
 
-Without the Cloudflare secrets the service workflow reports that it could not
-publish and stops, so the checks stay green on a fork or on a repository that has
-not been set up yet. The static site is unaffected.
+Without the Cloudflare secrets the workflows report that they could not publish
+and stop, so the checks stay green on a fork or on a repository that has not
+been set up yet. The static site is unaffected.
+
+Both Cloudflare workflows share one concurrency group, so a deployment never
+runs beside another and the session is never used twice at the same time.
 
 See [docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md) for the worker
 setup, the key value namespace and the production checklist.

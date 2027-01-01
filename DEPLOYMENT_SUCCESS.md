@@ -46,8 +46,8 @@ flowchart TD
 | Deployment | Address | How it is published |
 | --- | --- | --- |
 | GitHub Pages (canonical) | <https://oumacavin.github.io/eduvibe-ai-learning-platform/> | The GitHub Actions workflow validates the repository rules, assembles `dist/` and deploys it to the `github-pages` environment |
-| Cloudflare Workers (static mirror) | <https://eduvibe-ai-learning-platform.cavin-otieno012.workers.dev/> | An earlier build of the static site, published from the Cloudflare dashboard |
-| Cloudflare Workers (service tier) | published by the service workflow | The service workflow publishes the worker and checks that it answers |
+| Cloudflare Workers (static mirror) | <https://eduvibe-ai-learning-platform.cavin-otieno012.workers.dev/> | The mirror workflow builds the site and publishes it as a worker with static assets, so the edge serves the same build as Pages |
+| Cloudflare Workers (service tier) | <https://eduvibe-service.cavin-otieno012.workers.dev/> | The service workflow publishes the worker and checks that `/api/health` answers |
 
 **Interactive demo**: <https://oumacavin.github.io/eduvibe-ai-learning-platform/demo.html>
 **Architecture**: <https://oumacavin.github.io/eduvibe-ai-learning-platform/docs/ARCHITECTURE.md>

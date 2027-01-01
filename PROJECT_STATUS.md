@@ -4,6 +4,7 @@
 **Repository**: <https://github.com/OumaCavin/eduvibe-ai-learning-platform>
 **Live site**: <https://oumacavin.github.io/eduvibe-ai-learning-platform/>
 **Mirror**: <https://eduvibe-ai-learning-platform.cavin-otieno012.workers.dev/>
+**Service**: <https://eduvibe-service.cavin-otieno012.workers.dev/>
 **Screenshots**: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)
 **Production readiness**: [docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md)
 **Author**: Cavin Otieno (OumaCavin)
@@ -70,7 +71,7 @@
 - [x] **Service deployment pipeline** - a push that touches `service/` publishes the worker to Cloudflare Workers and checks that it answers
 - [x] **Deployment verification** - the published address is opened in a real browser and checked on every deployment
 - [x] **Diagram rendering in CI** - every Mermaid diagram is drawn during the build, so a diagram that cannot be rendered fails the run
-- [x] **Mirror deployment** - an earlier static build is still served from Cloudflare Workers at <https://eduvibe-ai-learning-platform.cavin-otieno012.workers.dev/>
+- [x] **Mirror deployment** - the current build is served from Cloudflare Workers at <https://eduvibe-ai-learning-platform.cavin-otieno012.workers.dev/>
 - [x] **Search and error pages** - `robots.txt`, `sitemap.xml` and a custom `404.html`
 
 ## Repository layout
