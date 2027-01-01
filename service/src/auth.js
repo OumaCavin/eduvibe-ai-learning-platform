@@ -10,6 +10,14 @@ const ITERATIONS = 210000;
 const SALT_BYTES = 16;
 const KEY_BITS = 256;
 
+// Cloudflare Workers refuse a PBKDF2 iteration count above 100000. The service
+// asks for the stronger count first and steps down to the platform maximum the
+// first time it is refused. The count that was actually used is stored with
+// the record, so an account created on one platform still opens on another.
+const PLATFORM_MAXIMUM_ITERATIONS = 100000;
+
+let supportedIterations = ITERATIONS;
+
 export const NAMESPACES = {
     users: "user",
     sessions: "session",
@@ -63,13 +71,26 @@ async function derive(password, salt, iterations) {
     return new Uint8Array(bits);
 }
 
+// Derives the key with the preferred iteration count, and with the
+// platform maximum when the platform refuses the preferred count.
+async function deriveWithinPlatformLimits(password, salt) {
+    try {
+        return { hash: await derive(password, salt, supportedIterations), iterations: supportedIterations };
+    } catch (error) {
+        const refused = error && error.name === "NotSupportedError";
+        if (!refused || supportedIterations <= PLATFORM_MAXIMUM_ITERATIONS) { throw error; }
+        supportedIterations = PLATFORM_MAXIMUM_ITERATIONS;
+        return { hash: await derive(password, salt, supportedIterations), iterations: supportedIterations };
+    }
+}
+
 export async function hashPassword(password, salt) {
     const saltBytes = salt ? salt : crypto.getRandomValues(new Uint8Array(SALT_BYTES));
-    const hash = await derive(password, saltBytes, ITERATIONS);
+    const result = await deriveWithinPlatformLimits(password, saltBytes);
     return {
         salt: toBase64Url(saltBytes),
-        hash: toBase64Url(hash),
-        iterations: ITERATIONS
+        hash: toBase64Url(result.hash),
+        iterations: result.iterations
     };
 }
 
@@ -78,7 +99,7 @@ export async function verifyPassword(password, record) {
     const saltBytes = new Uint8Array(
         atob(record.salt.replace(/-/g, "+").replace(/_/g, "/")).split("").map(function (c) { return c.charCodeAt(0); })
     );
-    const candidate = await derive(password, saltBytes, record.iterations || ITERATIONS);
+    const candidate = await derive(password, saltBytes, record.iterations || supportedIterations);
     const stored = new Uint8Array(
         atob(record.hash.replace(/-/g, "+").replace(/_/g, "/")).split("").map(function (c) { return c.charCodeAt(0); })
     );
